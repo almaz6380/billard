@@ -32,7 +32,10 @@ T={'en-US':('Remove Ads','No more ads. Optional hint videos stay.'),
 'zh-Hant':('移除廣告','不再顯示廣告。提示影片可自願觀看。')}
 C={'es-MX':'es-419','it':'it-IT','pl':'pl-PL','tr':'tr-TR','ru':'ru-RU','ar-SA':'ar','hi':'hi-IN','ja':'ja-JP','ko':'ko-KR','zh-Hans':'zh-CN','zh-Hant':'zh-TW'}
 P='at.gallab.billard.removeads'
-c=r('POST','/pricing:convertRegionPrices',{'price':{'currencyCode':'EUR','units':'3','nanos':990000000}})
+c=r('POST','/pricing:convertRegionPrices',{'price':{'currencyCode':'EUR','units':'3','nanos':325000000}})  # Google rechnet die Steuer dazu: 3,325 € netto = 3,99 € brutto
+for k,x in c['convertedRegionPrices'].items():   # Euro-Länder und USA genau 3,99
+    if x['price']['currencyCode']=='EUR' or k=='US': x['price']={'currencyCode':x['price']['currencyCode'],'units':'3','nanos':990000000}
+for x in c['convertedOtherRegionsPrice'].values(): x.update(units='3',nanos=990000000)
 v=c['regionVersion']['version']
 d={'packageName':'at.gallab.billard','productId':P,
  'listings':[{'languageCode':C.get(k,k),'title':n,'description':b} for k,(n,b) in T.items()],
@@ -44,4 +47,5 @@ if o:
     r('POST',f'/oneTimeProducts/{P}/purchaseOptions:batchUpdateStates',{'requests':[{'activatePurchaseOptionRequest':{'packageName':'at.gallab.billard','productId':P,'purchaseOptionId':'standard'}}]})
     g=r('GET','/oneTimeProducts/'+P); po=g['purchaseOptions'][0]
     print(g['productId'],len(g['listings']),'Sprachen',po['state'],len(po['regionalPricingAndAvailabilityConfigs']),'Länder')
-    print({x['regionCode']:x['price'] for x in po['regionalPricingAndAvailabilityConfigs'] if x['regionCode'] in('AT','DE','CH','US','GB')})
+    print({x['regionCode']:x['price'] for x in po['regionalPricingAndAvailabilityConfigs'] if x['regionCode'] in('AT','DE','CH','US','GB','JP')})
+    print('Euro-Preise:',{(x['price']['units'],x['price'].get('nanos')) for x in po['regionalPricingAndAvailabilityConfigs'] if x['price']['currencyCode']=='EUR'},po['newRegionsConfig'])
