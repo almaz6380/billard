@@ -25,7 +25,7 @@ Handy zuerst, **Querformat** (Wunsch des Users; Store-App fest auf quer stellen)
 Alle Texte in `www/texte.js` (18 Sprachen, Standard Englisch), nie Text direkt in den Code schreiben. Regeln und Server melden nur Schlüssel.
 
 ## Store-App
-- Capacitor 9 (braucht Node 24, Xcode 27). `www/` ist die App; nach Änderungen `npx cap sync`. Nur iPhone, fest quer.
+- Capacitor 9 (braucht Node 24, baut mit Xcode 26). `www/` ist die App; nach Änderungen `npx cap sync`. Nur iPhone, fest quer.
 - `www/app.js`: Werbung und Kauf. Reihenfolge immer **Apple-Abfrage → Einwilligung → AdMob**; nach Ablehnung nur nicht-personalisiert.
 - App-Start-Werbung erst ab dem 4. Start, Interstitial nach jeder 3. Runde (Abstand 2 Minuten), Banner nur im Menü, Video freiwillig für Tipps.
 - Im Repo stehen nur Googles Test-IDs. Echte IDs kommen erst beim Store-Build über `ADMOB_IDS` / `ADMOB_APP_ID` (`werkzeug/store-ids.mjs`).

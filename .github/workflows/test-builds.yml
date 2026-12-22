@@ -34,11 +34,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: billard-android-test, path: android/app/build/outputs/apk/debug/app-debug.apk }
   iphone:
-    # Beide Macs versuchen: xcode-27 ist oft lange nicht frei
-    strategy:
-      fail-fast: false
-      matrix: { mac: [macos-26, xcode-27] }
-    runs-on: ${{ matrix.mac }}
+    runs-on: macos-26   # Xcode 26 genügt; für xcode-27 war zweimal kein Mac frei
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -59,4 +55,4 @@ jobs:
           sleep 25; xcrun simctl io "$ID" screenshot start.png
           xcrun simctl spawn "$ID" launchctl list | grep at.gallab.billard
       - uses: actions/upload-artifact@v4
-        with: { name: "billard-iphone-bild-${{ matrix.mac }}", path: start.png }
+        with: { name: billard-iphone-bild, path: start.png }
