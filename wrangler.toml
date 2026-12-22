@@ -1,0 +1,15 @@
+name = "billard"
+main = "server/worker.js"
+compatibility_date = "2026-06-01"
+
+[assets]
+directory = "./www"
+binding = "ASSETS"
+
+[[durable_objects.bindings]]
+name = "RAUM"
+class_name = "Raum"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Raum"]

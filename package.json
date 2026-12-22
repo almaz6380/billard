@@ -1,0 +1,11 @@
+{
+  "name": "billard",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/sim.test.js",
+    "test:online": "node tests/online.test.js",
+    "test:ui": "node tests/ui.test.js",
+    "start": "wrangler dev --port 8787"
+  }
+}

@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+tests/bilder/
+.env*
+.dev.vars
+*.keystore
+*.jks
+*.p8
+*.p12
+*.mobileprovision

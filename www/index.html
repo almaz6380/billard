@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#12100e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Billard</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23111'/><circle cx='16' cy='16' r='7' fill='%23fff'/><text x='16' y='20' font-size='11' font-weight='700' text-anchor='middle'>8</text></svg>">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<div id="spiel">
+  <header>
+    <button id="zurueck" aria-label="Zurück">‹</button>
+    <div class="sp" id="sp0"><b></b><span></span></div>
+    <div class="sp" id="sp1"><b></b><span></span></div>
+  </header>
+  <div id="hinweis" role="status"></div>
+  <canvas id="tisch"></canvas>
+  <div id="kraft" aria-label="Stoßstärke: nach unten ziehen und loslassen"><i></i><em>ZIEHEN</em></div>
+  <button id="drall" aria-label="Drall einstellen"><i></i></button>
+</div>
+<div id="drallfeld" class="decke" hidden>
+  <div class="karte"><h2>Wo triffst du die Weiße?</h2><div id="grossekugel"><i></i></div>
+  <p>Oben läuft sie nach, unten kommt sie zurück, seitlich ändert sie den Abprall an der Bande.</p>
+  <div class="reihe"><button id="drallweg">Mitte</button><button id="drallok" class="haupt">Fertig</button></div></div>
+</div>
+<div id="menue" class="decke">
+  <div class="karte">
+    <div class="logo" aria-hidden="true"><i>8</i></div>
+    <h1>Billard</h1>
+    <section id="start">
+      <p class="klein">Gegen den Computer</p>
+      <div class="reihe"><button data-ki="leicht">Leicht</button><button data-ki="mittel">Mittel</button><button data-ki="schwer">Schwer</button></div>
+      <button id="zuzweit">Zu zweit an einem Handy</button>
+      <button id="online" class="haupt">Online gegen Freunde</button>
+    </section>
+    <section id="netz" hidden>
+      <label>Dein Name<input id="name" maxlength="14" autocomplete="nickname"></label>
+      <button id="erstellen" class="haupt">Spiel erstellen</button>
+      <label>Code von deinem Freund<input id="code" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+      <button id="beitreten">Beitreten</button>
+      <button id="netzzurueck" class="flach">Zurück</button>
+    </section>
+    <section id="warten" hidden>
+      <p>Schick deinem Freund diesen Code:</p>
+      <output id="raumcode"></output>
+      <button id="teilen" class="haupt">Einladung teilen</button>
+      <p class="klein">Das Spiel startet, sobald ihr beide da seid.</p>
+      <button id="wartenweg" class="flach">Abbrechen</button>
+    </section>
+    <p id="meldung" role="alert"></p>
+  </div>
+</div>
+<div id="ende" class="decke" hidden>
+  <div class="karte"><h1></h1><p></p><button id="nochmal" class="haupt">Nochmal</button><button id="zummenue">Menü</button></div>
+</div>
+<div id="frage" class="decke" hidden>
+  <div class="karte"><h2>Spiel verlassen?</h2><p></p><div class="reihe"><button id="bleiben" class="haupt">Weiterspielen</button><button id="gehen">Verlassen</button></div></div>
+</div>
+<script type="module" src="spiel.js"></script>
+</body>
+</html>

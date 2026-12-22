@@ -1,0 +1,56 @@
+// Spielt im simulierten Handy: erst `npm start`, dann node tests/ui.test.js [Adresse]
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const { chromium, devices } = createRequire(import.meta.url)('playwright');
+const A = process.argv[2] || 'http://localhost:8787', B = fileURLToPath(new URL('./bilder/', import.meta.url));
+mkdirSync(B, { recursive: true });
+const br = await chromium.launch(), fehler = [];
+async function handy(geraet, url = A) {
+  const x = await br.newContext({ ...devices[geraet] }), s = await x.newPage();
+  s.on('pageerror', (e) => fehler.push(geraet + ': ' + e.message)); s.on('console', (m) => m.type() === 'error' && fehler.push(m.text()));
+  await s.goto(url); await s.waitForFunction(() => window.__billard); return s;
+}
+const stoss = async (s, anteil = 1) => {
+  const k = await s.locator('#kraft').boundingBox(), x = k.x + 20, y = k.y + 30;
+  await s.mouse.move(x, y); await s.mouse.down(); await s.mouse.move(x, y + Math.min(260, k.height * 0.6) * anteil, { steps: 5 }); return () => s.mouse.up();
+};
+const frei = (s) => s.waitForFunction(() => window.__billard.frei, null, { timeout: 45000 });
+
+async function computer() {
+  const s = await handy('iPhone 13'); await s.screenshot({ path: B + '1-menue.png' });
+  await s.click('[data-ki=schwer]'); await s.waitForTimeout(300); await s.screenshot({ path: B + '2-anstoss.png' });
+  // Weiße verschieben, zielen, stoßen
+  const t = await s.locator('#tisch').boundingBox(), m = t.width / 1.17, P = (x, y) => [t.x + (x + 0.085) * m, t.y + (y + 0.085) * m];
+  await s.mouse.move(...P(0.5, 1.5)); await s.mouse.down(); await s.mouse.move(...P(0.42, 1.6), { steps: 8 }); await s.mouse.up();
+  const w = await s.evaluate(() => window.__billard.weisse); assert.ok(Math.abs(w.x - 0.42) < 0.02 && Math.abs(w.y - 1.6) < 0.02, 'Weiße verschoben');
+  await s.mouse.click(...P(0.5, 0.5));
+  await s.click('#drall'); await s.screenshot({ path: B + '3-drall.png' }); await s.click('#drallok');
+  const los = await stoss(s); await s.screenshot({ path: B + '4-zielen.png' }); await los();
+  await s.waitForFunction(() => window.__billard.lauf); await s.waitForTimeout(900); await s.screenshot({ path: B + '5-lauf.png' });
+  await s.waitForFunction(() => !window.__billard.lauf && window.__billard.z.nr >= 1, null, { timeout: 30000 });
+  await frei(s); await s.waitForTimeout(100); await s.screenshot({ path: B + '6-danach.png' });
+  const fps = await s.evaluate(() => new Promise((ok) => { let n = 0; const a = performance.now(); (function f() { n++; performance.now() - a < 1000 ? requestAnimationFrame(f) : ok(n); })(); }));
+  // Partie-Ende
+  await s.evaluate(() => { const z = structuredClone(window.__billard.z); z.kugeln.forEach((k, i) => { k.an = i === 0 || i === 8 || i === 9; }); Object.assign(z.kugeln[0], { x: 0.5, y: 0.5 }); Object.assign(z.kugeln[8], { x: 0.3, y: 0.3 }); Object.assign(z.kugeln[9], { x: 0.8, y: 1.5 }); Object.assign(z, { dran: 0, gruppen: ['voll', 'halb'], hand: 0, anstoss: false, foul: '' }); window.__billard.setze(z); window.__billard.ziele({ dx: -Math.SQRT1_2, dy: -Math.SQRT1_2 }); });
+  await (await stoss(s, 0.4))(); await s.waitForSelector('#ende:not([hidden])', { timeout: 20000 });
+  assert.equal(await s.textContent('#ende h1'), 'Gewonnen!'); await s.screenshot({ path: B + '7-ende.png' });
+  console.log('Gegen Computer: ok, Bilder je Sekunde:', fps);
+}
+async function online() {
+  const a = await handy('iPhone SE'); await a.click('#online'); await a.fill('#name', 'Anna'); await a.click('#erstellen');
+  await a.waitForSelector('#warten:not([hidden])'); const code = await a.textContent('#raumcode'); await a.screenshot({ path: B + '8-einladen.png' });
+  const b = await handy('Pixel 7', A + '/?raum=' + code); await b.fill('#name', 'Ben'); await b.click('#beitreten');
+  await a.waitForSelector('#menue', { state: 'hidden' }); await b.waitForSelector('#menue', { state: 'hidden' });
+  const [am, zu] = (await a.evaluate(() => window.__billard.frei)) ? [a, b] : [b, a];
+  assert.equal(await zu.evaluate(() => window.__billard.frei), false);
+  await (await stoss(am))(); await zu.waitForFunction(() => window.__billard.lauf, null, { timeout: 5000 });
+  await Promise.all([a, b].map((s) => s.waitForFunction(() => !window.__billard.lauf && window.__billard.z.nr === 1, null, { timeout: 30000 })));
+  const [x, y] = await Promise.all([a, b].map((s) => s.evaluate(() => JSON.stringify(window.__billard.z)))); assert.equal(x, y);
+  await b.reload(); await b.waitForFunction(() => window.__billard?.z.nr === 1, null, { timeout: 8000 }); // Neuladen: Spiel geht weiter
+  await Promise.all([a.screenshot({ path: B + '9-online-se.png' }), b.screenshot({ path: B + '10-online-pixel.png' })]);
+  await b.click('#zurueck'); await b.click('#gehen'); await a.waitForSelector('#ende:not([hidden])'); assert.equal(await a.textContent('#ende h1'), 'Gewonnen!');
+  console.log('Online im Handy: ok');
+}
+try { await Promise.all([computer(), online()]); assert.deepEqual(fehler, []); } finally { if (fehler.length) console.log(fehler); await br.close(); }

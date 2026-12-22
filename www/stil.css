@@ -1,0 +1,45 @@
+:root{--holz:#5b3216;--gold:#e8b455;--text:#f6efe4;--matt:#b3a797}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#12100e;color:var(--text);font:16px/1.4 system-ui,-apple-system,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;padding:10px 14px;border:1px solid #4a3f33;border-radius:12px;background:#2a231c;font-weight:600;width:100%}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.5}
+button.haupt{background:var(--gold);border-color:var(--gold);color:#241703}
+button.flach{background:none;border-color:transparent;color:var(--matt)}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#spiel{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,#2c241d,#12100e 75%)}
+header{position:absolute;top:env(safe-area-inset-top);left:0;right:0;height:60px;display:flex;gap:8px;padding:8px}
+#zurueck{width:44px;min-height:44px;padding:0;font-size:26px;line-height:1;flex:none}
+.sp{flex:1;min-width:0;padding:4px 10px;border-radius:12px;background:#1f1a15;border:2px solid transparent}
+.sp.dran{border-color:var(--gold)}
+.sp.weg{opacity:.5}
+.sp b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp span{display:flex;gap:3px;height:13px;align-items:center;font-size:11px;color:var(--matt);white-space:nowrap}
+.sp i{width:12px;height:12px;border-radius:50%;flex:none}
+#hinweis{position:absolute;top:calc(env(safe-area-inset-top) + 62px);left:8px;right:8px;height:26px;text-align:center;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hinweis.foul{color:#ff9a7a}
+#tisch{position:absolute;touch-action:none}
+#kraft{position:absolute;width:40px;border-radius:20px;background:#1f1a15;border:1px solid #4a3f33;overflow:hidden;touch-action:none;transition:opacity .2s}
+#kraft i{position:absolute;inset:0;background:linear-gradient(#ffe08a,#f59b32 55%,#e23d28);clip-path:inset(0 0 100% 0)}
+#kraft em{position:absolute;top:14px;left:0;right:0;margin:auto;writing-mode:vertical-rl;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.2em;display:flex;align-items:center;text-shadow:0 1px 2px #000}
+#drall{position:absolute;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d5cbb8);transition:opacity .2s}
+.aus{opacity:.35;pointer-events:none}
+#drall i,#grossekugel i{position:absolute;left:50%;top:50%;border-radius:50%;background:#d22c22;transform:translate(-50%,-50%)}
+#drall i{width:9px;height:9px}
+#grossekugel{position:relative;width:180px;height:180px;margin:12px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cdc2ae);touch-action:none}
+#grossekugel i{width:24px;height:24px}
+.decke{position:fixed;inset:0;display:flex;padding:20px;background:rgba(10,8,6,.78);overflow:auto;touch-action:pan-y}
+.karte{margin:auto;width:100%;max-width:360px;padding:22px;border-radius:22px;background:#1b1612;border:1px solid #3c3228;text-align:center}
+.karte button{margin-top:10px}
+h1{margin:4px 0 12px;font-size:32px;line-height:1.15}h2{margin:0;font-size:20px}p{margin:10px 0}
+.klein{color:var(--matt);font-size:14px;margin-bottom:0}
+.reihe{display:flex;gap:8px}
+.logo{width:76px;height:76px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 28%,#666,#111 55%);display:grid;place-items:center}
+.logo i{width:36px;height:36px;border-radius:50%;background:#fff;color:#111;font:700 24px/36px system-ui}
+label{display:block;margin-top:14px;text-align:left;font-size:14px;color:var(--matt)}
+input{display:block;width:100%;margin-top:4px;padding:12px;border-radius:12px;border:1px solid #4a3f33;background:#110e0b;color:var(--text);user-select:text;-webkit-user-select:text}
+#code{text-transform:uppercase;letter-spacing:.2em}
+#raumcode{display:block;font-size:38px;font-weight:800;letter-spacing:.14em;color:var(--gold);user-select:text;-webkit-user-select:text}
+#meldung{color:#ff9a7a;margin-bottom:0}#meldung:empty{display:none}
