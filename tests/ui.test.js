@@ -58,6 +58,34 @@ async function raetsel() {
   await s.click('#levelzurueck'); await s.click('#zuzweit'); assert.equal(await s.locator('#tipp').isVisible(), false); assert.equal(await s.textContent('#sp1 b'), 'Player 2');
   console.log('Rätsel: ok');
 }
+async function app() {             // Store-App mit nachgestellter Werbung: Reihenfolge, Regeln, Kauf
+  const x = await br.newContext({ ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 390 }, locale: 'de-DE' }), s = await x.newPage();
+  s.on('pageerror', (e) => fehler.push('App: ' + e.message));
+  await x.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true }; window.ruf = []; localStorage.setItem('bi_starts', '3'); });
+  await s.route('**/lib/capacitor-core.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `
+    const h = {}, los = (n, d) => setTimeout(() => (h[n] || []).forEach((f) => f(d)), 60); let att = 'notDetermined', besitz = localStorage.besitz === '1';
+    const tun = { trackingAuthorizationStatus: () => ({ status: att }), requestTrackingAuthorization: () => { att = 'denied'; },
+      requestConsentInfo: () => ({ status: 'REQUIRED', isConsentFormAvailable: true, canRequestAds: false }), showConsentForm: () => ({ status: 'OBTAINED', canRequestAds: true, privacyOptionsRequirementStatus: 'REQUIRED' }),
+      showAppOpen: () => los('appOpenAdClosed'), showInterstitial: () => los('interstitialAdDismissed'), showBanner: () => los('bannerAdSizeChanged', { height: 50 }),
+      showRewardVideoAd: () => { los('onRewardedVideoAdReward'); los('onRewardedVideoAdDismissed'); }, getProduct: () => ({ product: { priceString: '3,99 €' } }),
+      purchaseProduct: () => { besitz = true; localStorage.besitz = '1'; }, getPurchases: () => ({ purchases: besitz ? [{ productIdentifier: 'at.gallab.billard.removeads' }] : [] }) };
+    export const Capacitor = { getPlatform: () => 'ios' };
+    export const registerPlugin = () => new Proxy({}, { get: (_, n) => async (a, b) => { if (n === 'addListener') { (h[a] ||= []).push(b); return; } window.ruf.push([n, a]); return tun[n]?.(a); } });` }));
+  await s.goto(A); await s.waitForFunction(() => window.ruf.some(([n]) => n === 'prepareInterstitial'));
+  const ruf = async () => (await s.evaluate(() => window.ruf.map(([n]) => n))), pos = (l, n) => { assert.ok(l.includes(n), n); return l.indexOf(n); };
+  let l = await ruf(); const folge = ['requestTrackingAuthorization', 'requestConsentInfo', 'showConsentForm', 'initialize', 'loadAppOpen', 'showAppOpen', 'showBanner'].map((n) => pos(l, n));
+  assert.deepEqual(folge, [...folge].sort((a, b) => a - b), 'erst Apple, dann Einwilligung, dann Werbung');
+  assert.equal(await s.evaluate(() => window.ruf.find(([n]) => n === 'showBanner')[1].npa), true, 'nach Ablehnung nur nicht-personalisiert');
+  assert.match(await s.evaluate(() => window.ruf.find(([n]) => n === 'showBanner')[1].adId), /3940256099942544/, 'Test-Werbeblock');
+  await s.waitForTimeout(150); await s.screenshot({ path: B + '15-app-menue.png' });
+  const passt = await s.evaluate(() => { const k = document.querySelector('#menue .karte').getBoundingClientRect(); return k.top >= 0 && k.bottom <= innerHeight - 50; }); assert.ok(passt, 'Menü passt über den Banner');
+  await s.click('#raetsel'); await s.click('#levelliste button >> nth=0'); assert.ok((await ruf()).includes('removeBanner'), 'kein Banner am Tisch');
+  await s.click('#tipp'); await s.click('#videoja'); await s.waitForFunction(() => /%/.test(document.querySelector('#hinweis').textContent)); // Tipp nach Video
+  await s.click('#zurueck'); await s.click('#levelzurueck'); await s.click('#ohnewerbung'); await s.waitForSelector('#ohnewerbung', { state: 'hidden' });
+  await s.reload(); await s.waitForFunction(() => window.ruf.some(([n]) => n === 'initialize')); await s.waitForTimeout(300);
+  l = await ruf(); assert.ok(!l.includes('showBanner') && !l.includes('showAppOpen') && !l.includes('prepareInterstitial'), 'nach dem Kauf keine Werbung');
+  console.log('Store-App: ok');
+}
 async function sprachen() {        // jede Sprache: nichts darf aus Knöpfen oder dem Menü ragen
   const s = await handy('iPhone SE landscape', A, 'de-AT'); assert.equal(await s.textContent('#raetsel'), 'Billard-Rätsel');
   const zuGross = () => s.evaluate(() => [...document.querySelectorAll('button,h1,h2,.karte')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map((e) => e.id + ' ' + e.textContent.slice(0, 40)));
@@ -85,4 +113,4 @@ async function online() {
   await b.click('#zurueck'); await b.click('#gehen'); await a.waitForSelector('#ende:not([hidden])'); assert.equal(await a.textContent('#ende h1'), 'You win!');
   console.log('Online im Handy: ok');
 }
-try { await Promise.all([computer(), online(), hoch(), raetsel(), sprachen()]); assert.deepEqual(fehler, []); } finally { if (fehler.length) console.log(fehler); await br.close(); }
+try { await Promise.all([computer(), online(), hoch(), raetsel(), sprachen(), app()]); assert.deepEqual(fehler, []); } finally { if (fehler.length) console.log(fehler); await br.close(); }

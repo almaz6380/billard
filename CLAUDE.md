@@ -21,7 +21,17 @@ Handy zuerst, **Querformat** (Wunsch des Users; Store-App fest auf quer stellen)
 - Nach Änderungen an der Physik Level neu erzeugen, sonst stimmen die Lösungen nicht mehr (`tests/raetsel.test.js` merkt es).
 - Räume löschen sich 24 Stunden nach der letzten Aktion.
 
-## Geplant
-Store-Apps für iOS und Android (`at.gallab.billard`), Werbung (App-Start, Banner nur im Menü,
-Interstitial, Rewarded) mit Einwilligungsabfrage, Kauf „Werbung entfernen“, Einladungslinks und Push.
-Für die Store-App muss `SERVER` in `spiel.js` die feste Serveradresse bekommen.
+## Sprachen
+Alle Texte in `www/texte.js` (18 Sprachen, Standard Englisch), nie Text direkt in den Code schreiben. Regeln und Server melden nur Schlüssel.
+
+## Store-App
+- Capacitor 9 (braucht Node 24, Xcode 27). `www/` ist die App; nach Änderungen `npx cap sync`. Nur iPhone, fest quer.
+- `www/app.js`: Werbung und Kauf. Reihenfolge immer **Apple-Abfrage → Einwilligung → AdMob**; nach Ablehnung nur nicht-personalisiert.
+- App-Start-Werbung erst ab dem 4. Start, Interstitial nach jeder 3. Runde (Abstand 2 Minuten), Banner nur im Menü, Video freiwillig für Tipps.
+- Im Repo stehen nur Googles Test-IDs. Echte IDs kommen erst beim Store-Build über `ADMOB_IDS` / `ADMOB_APP_ID` (`werkzeug/store-ids.mjs`).
+- Kauf „Werbung entfernen“: `at.gallab.billard.removeads`, einmalig.
+- `.github/workflows/test-builds.yml` baut Test-Versionen und lädt nichts hoch.
+- **Nie ohne ausdrückliche Freigabe des Users in die Stores hochladen oder einreichen.**
+
+## Offen
+Serveradresse in `www/konfig.js`, Einladungslinks (Associated Domains), Push „Du bist dran“, Store-Build mit Signatur, Store-Texte und Bilder.

@@ -1,0 +1,10 @@
+{
+  "appId": "at.gallab.billard",
+  "appName": "Billiard Puzzle",
+  "webDir": "www",
+  "backgroundColor": "#12100e",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false
+  }
+}

@@ -8,3 +8,5 @@ tests/bilder/
 *.p8
 *.p12
 *.mobileprovision
+android/app/src/main/assets/public/
+ios/App/App/public/

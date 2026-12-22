@@ -69,6 +69,14 @@ input{display:block;width:100%;margin-top:4px;padding:12px;border-radius:12px;bo
 .quer #levelliste button{min-height:46px}
 #ende .stern{font-size:34px;color:var(--gold);letter-spacing:6px;margin:0}
 select{font:inherit;font-size:14px;color:var(--matt);background:#110e0b;border:1px solid #4a3f33;border-radius:12px;padding:8px 10px;min-height:42px;width:100%;margin-top:10px}
-[dir=rtl] #zurueck{transform:scaleX(-1)}
 .quer #start button{margin-top:8px;min-height:44px;padding:8px 10px}.quer #start p{margin:6px 0 0}.quer #start select{margin-top:8px}
 .karte button{line-height:1.2}.reihe button{padding-inline:6px}
+#menue{padding-bottom:calc(20px + var(--banner,0px))}.quer #menue{padding-bottom:calc(8px + var(--banner,0px));padding-top:8px}
+.link{background:none;border:0;min-height:34px;padding:4px;margin:0!important;font-size:13px;font-weight:400;color:var(--matt);text-decoration:underline}
+#ohnewerbung{min-height:42px;padding:6px 10px;font-size:14px}
+.quer #menue .logo{width:56px;height:56px;margin-top:4px}.quer #menue .logo i{width:28px;height:28px;font-size:18px;line-height:28px}
+.quer #menue h1{font-size:26px;margin:4px 0}
+.quer #menue .karte{padding:12px 20px;grid-template-rows:auto auto 1fr}
+.quer #menue section{grid-row:1/4}.quer #extras{grid-row:3;align-self:start}.quer #extras select{margin-top:4px}.quer #ohnewerbung{margin-top:6px}
+.quer #meldung{grid-row:4}
+.breit #extras{display:none}

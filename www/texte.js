@@ -86,7 +86,7 @@ Di mana kamu memukul bola putih?|Atas membuatnya maju, bawah membuatnya kembali,
 Bola 8 masuk|Bola 8 masuk dengan foul|Bola 8 masuk terlalu cepat|{name} menyerah|Bola hitam harus tetap ada|Pukulan habis|Kamu menang!|Kamu kalah|{name} menang!|Tanding ulang|Menunggu jawaban …|{name} ingin tanding ulang!|Pukulan: {n}|Bola: {n}|Petunjuk: tenaga sekitar {n}%
 Masukkan semua bola|Kode terdiri dari 6 karakter.|Server tidak terjangkau. Apakah kamu online?|Tidak ada koneksi, mencoba lagi …|Permainan terbuka di jendela lain.|Permainan ini sudah tidak ada.|Sudah ada dua pemain di sini.|Main biliar denganku! Kode: {code}|Level {n}|Tamu|Hapus iklan|Pulihkan pembelian|Terima kasih! Iklan sudah hilang.|Pembelian tidak berhasil.
 Setelan privasi|Tonton video singkat untuk petunjuk?|Tonton|Bahasa`,
-ja: `ビリヤード|ビリヤードパズル|コンピューターと対戦|かんたん|ふつう|むずかしい|1台で2人対戦|友だちとオンライン|色のボールをすべて落とそう。黒は残すこと。|戻る|あなたの名前|ゲームを作る|友だちのコード|参加|このコードを友だちに送ろう:|招待を共有
+ja: `ビリヤード|ビリヤードパズル|コンピューターと対戦|簡単|普通|難しい|1台で2人対戦|友だちとオンライン|色のボールをすべて落とそう。黒は残すこと。|戻る|あなたの名前|ゲームを作る|友だちのコード|参加|このコードを友だちに送ろう:|招待を共有
 リンクをコピーしました|2人そろうとゲームが始まります。|キャンセル|もう一度|メニュー|全レベル|次のレベル|クリア!|おしい!|ゲームをやめますか?|続ける|やめる|このゲームは失われます。|やめると友だちの勝ちになります。
 手球のどこを突く?|上は前に進み、下は戻り、横はクッションの跳ね返りが変わります。|中央|完了|引く|あなた|コンピューター|プレイヤー{n}|あなたの番|{name}の番|オープン|未接続|手球を動かす|ソリッド|ストライプ|次は8番|ファウル|手球が落ちた|どのボールにも当たらず|違うボールに先に当たった|当たった後クッションなし
 8番を落とした|ファウルで8番を落とした|8番を早く落としすぎた|{name}が降参|黒は残すこと|ショットが残っていません|勝ち!|負け|{name}の勝ち!|再戦|返事を待っています…|{name}が再戦を希望!|ショット: {n}|ボール: {n}|ヒント: 強さは約{n}%

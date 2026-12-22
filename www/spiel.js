@@ -1,14 +1,15 @@
 import { R, KOPF_Y, TASCHEN, NASEN, gruppeVon, neuesSpiel, darfLiegen, pruefeStoss, starte, schritt, auswerten, rest } from './sim.js';
 import { kiStoss } from './ki.js';
 import { TEXTE, NAMEN, waehle } from './texte.js';
+import { SERVER_APP } from './konfig.js';
+import { nativ, startApp, menueSichtbar, rundeZuEnde, video, datenschutz, kaufe, stelleHer } from './app.js';
 import { LEVEL } from './level.js';
 import { raetselStart, raetselAuswerten, offen, erlaubt, sterne } from './raetsel.js';
 
 const $ = (id) => document.getElementById(id);
 const FARBEN = ['#f7f2e6', '#f2b91d', '#1f56c4', '#d92d23', '#6b2c91', '#ee7422', '#157a43', '#8a1c2c', '#17171a'];
 const farbe = (n) => FARBEN[n > 8 ? n - 8 : n];
-// Im Browser kommt der Server von derselben Adresse. Für die Store-App hier später die feste Adresse eintragen.
-const SERVER = location.origin;
+const SERVER = nativ ? SERVER_APP : location.origin;
 
 const lager = {
   lies(k) { try { return localStorage.getItem('bi_' + k); } catch { return null; } },
@@ -272,7 +273,7 @@ const grund = () => (z.grund ? t(z.grund, { name: namen[1 - z.sieger] }) : '');
 function zeig(id) {
   for (const s of ['start', 'level', 'netz', 'warten']) $(s).hidden = s !== id;
   document.querySelector('#menue .karte').classList.toggle('breit', id === 'level');
-  $('menue').hidden = !id; if (id) $('meldung').textContent = '';
+  $('menue').hidden = !id; $('extras').hidden = id !== 'start'; menueSichtbar(!!id); if (id) $('meldung').textContent = '';
 }
 
 // ---------- Ablauf ----------
@@ -483,6 +484,7 @@ function empfange(m) {
 $('erstellen').onclick = async () => {
   $('erstellen').disabled = true; $('meldung').textContent = '';
   try {
+    if (!SERVER) throw 0;
     const a = await fetch(SERVER + '/api/neu', { method: 'POST' }); if (!a.ok) throw 0; verbinde((await a.json()).code);
   } catch { $('meldung').textContent = t('keinServer'); }
   $('erstellen').disabled = false;
@@ -490,6 +492,7 @@ $('erstellen').onclick = async () => {
 $('beitreten').onclick = () => {
   const code = $('code').value.trim().toUpperCase();
   if (!/^[A-Z2-9]{6}$/.test(code)) { $('meldung').textContent = t('codeFalsch'); return; }
+  if (!SERVER) { $('meldung').textContent = t('keinServer'); return; }
   $('meldung').textContent = ''; verbinde(code);
 };
 $('teilen').onclick = async () => {
@@ -507,8 +510,12 @@ $('online').onclick = () => { tonAn(); zeig('netz'); };
 $('netzzurueck').onclick = zumMenue; $('wartenweg').onclick = zumMenue; $('zummenue').onclick = () => (modus === 'raetsel' ? zeigLevel() : zumMenue());
 $('raetsel').onclick = () => { tonAn(); zeigLevel(); }; $('levelzurueck').onclick = zumMenue;
 $('neustart').onclick = () => starteLevel(level);
-$('tipp').onclick = () => { if (!binDran() || z.stoesse) return; const [dx, dy, k] = LEVEL[level].l[0]; tipp = { dx, dy, kraft: k }; ziel = { dx, dy }; anzeige(); };
-$('nochmal').onclick = () => {
+const zeigTipp = () => { if (!binDran() || z.stoesse) return; const [dx, dy, k] = LEVEL[level].l[0]; tipp = { dx, dy, kraft: k }; ziel = { dx, dy }; anzeige(); };
+$('tipp').onclick = () => { if (!nativ) return zeigTipp(); if (!tipp) $('videofrage').hidden = false; };
+$('videonein').onclick = () => { $('videofrage').hidden = true; };
+$('videoja').onclick = async () => { $('videofrage').hidden = true; const p = partie; if (await video() && p === partie) zeigTipp(); };
+$('nochmal').onclick = async () => {
+  if (modus !== 'online') { $('nochmal').disabled = true; const p = partie; await rundeZuEnde(); $('nochmal').disabled = false; if (p !== partie) return; }
   if (modus === 'raetsel') return z.sieger !== 0 ? starteLevel(level) : level === LEVEL.length - 1 ? zeigLevel() : starteLevel(level + 1);
   if (modus === 'online') schicke({ t: 'revanche' }); else lokal(modus); };
 $('zurueck').onclick = () => {
@@ -529,4 +536,19 @@ neueBilder(); groesse(); setzeStandLeer(); zeigDrall();
 const ein = new URLSearchParams(location.search).get('raum');
 if (ein) { zeig('netz'); $('code').value = ein.toUpperCase().slice(0, 6); if ($('name').value) $('beitreten').click(); }
 requestAnimationFrame(bild);
+
+// ---------- Store-App ----------
+const kauf = async (f) => { for (const id of ['ohnewerbung', 'herstellen']) $(id).disabled = true; const ok = await f(); for (const id of ['ohnewerbung', 'herstellen']) $(id).disabled = false; $('meldung').textContent = t(ok ? 'danke' : 'kaufFehler'); };
+$('ohnewerbung').onclick = () => kauf(kaufe); $('herstellen').onclick = () => kauf(stelleHer); $('datenschutz').onclick = datenschutz;
+startApp(lager, {
+  melde(m) {
+    if ('frei' in m) for (const id of ['ohnewerbung', 'herstellen']) $(id).hidden = !nativ || m.frei;
+    if (m.preis) $('preis').textContent = m.preis;
+    if ('datenschutz' in m) $('datenschutz').hidden = !m.datenschutz;
+  },
+  zurueck() {                      // Zurück-Taste auf Android: oberstes Fenster schließen
+    const offen = ['videofrage', 'drallfeld', 'frage'].find((id) => !$(id).hidden);
+    if (offen) $(offen).hidden = true; else if (!$('ende').hidden) $('zummenue').click(); else if (modus) $('zurueck').click(); else if ($('start').hidden) zumMenue();
+  },
+});
 window.__billard = { get z() { return z; }, get lauf() { return lauf; }, get frei() { return binDran(); }, get weisse() { return weisse; }, ziele(d) { ziel = d; }, setze: setzeStand };

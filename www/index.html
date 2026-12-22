@@ -32,13 +32,18 @@
   <div class="karte">
     <div class="logo" aria-hidden="true"><i>8</i></div>
     <h1 data-t="titel"></h1>
+    <div id="extras">
+      <select id="sprachwahl" data-l="sprache"></select>
+      <button id="ohnewerbung" hidden><span data-t="ohneWerbung"></span> <b id="preis"></b></button>
+      <button id="herstellen" class="link" data-t="wiederherstellen" hidden></button>
+      <button id="datenschutz" class="link" data-t="datenschutz" hidden></button>
+    </div>
     <section id="start">
       <button id="raetsel" class="haupt" data-t="raetsel"></button>
       <p class="klein" data-t="gegen"></p>
       <div class="reihe"><button data-ki="leicht" data-t="leicht"></button><button data-ki="mittel" data-t="mittel"></button><button data-ki="schwer" data-t="schwer"></button></div>
       <button id="zuzweit" data-t="zwei"></button>
       <button id="online" data-t="online"></button>
-      <div class="reihe unten"><select id="sprachwahl" data-l="sprache"></select></div>
     </section>
     <section id="level" hidden>
       <p class="klein" data-t="regel"></p>
@@ -64,6 +69,9 @@
 </div>
 <div id="ende" class="decke" hidden>
   <div class="karte"><h1></h1><p></p><button id="nochmal" class="haupt"></button><button id="zummenue"></button></div>
+</div>
+<div id="videofrage" class="decke" hidden>
+  <div class="karte"><h2 data-t="videoTipp"></h2><div class="reihe"><button id="videoja" class="haupt" data-t="ansehen"></button><button id="videonein" data-t="abbrechen"></button></div></div>
 </div>
 <div id="frage" class="decke" hidden>
   <div class="karte"><h2 data-t="verlassenF"></h2><p></p><div class="reihe"><button id="bleiben" class="haupt" data-t="weiterspielen"></button><button id="gehen" data-t="verlassen"></button></div></div>
