@@ -1,7 +1,7 @@
 # CLAUDE.md – Billard
 
 Antworten, Texte im Spiel, Kommentare und Commits auf Deutsch, ohne Fachbegriffe erklären.
-Handy zuerst, Hochformat. Dieses Repo ist **öffentlich**: nie Schlüssel, Passwörter oder persönliche Daten hineinschreiben.
+Handy zuerst, **Querformat** (Wunsch des Users; Store-App fest auf quer stellen). Hochformat funktioniert im Browser weiter. Dieses Repo ist **öffentlich**: nie Schlüssel, Passwörter oder persönliche Daten hineinschreiben.
 
 ## Aufbau
 | Datei | Inhalt |

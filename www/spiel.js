@@ -33,26 +33,37 @@ function klick(f, laut, dauer, art = 'triangle') {
 // ---------- Aufteilung und Tischbild ----------
 const cv = $('tisch'), c = cv.getContext('2d');
 const RAND = 0.085;
-let S = 300, dpr = 1, brett = null;
+let S = 300, dpr = 1, brett = null, quer = false; // quer: Tisch um 90° gedreht, Weiße links
 const px = (v) => (v + RAND) * S;
 
 function groesse() {
   dpr = Math.min(3, window.devicePixelRatio || 1);
-  const k = document.querySelector('header').getBoundingClientRect(), W = innerWidth, H = innerHeight;
-  const oben = k.bottom + 32, unten = 14 + (k.top > 0 ? 20 : 0);
-  S = Math.min((W - 62) / (1 + 2 * RAND), (H - oben - unten) / (2 + 2 * RAND));
-  const w = S * (1 + 2 * RAND), h = S * (2 + 2 * RAND);
-  const links = Math.max(6, (W - w - 50) / 2), top = oben + (H - oben - unten - h) / 2;
+  const W = innerWidth, H = innerHeight, kurz = 1 + 2 * RAND, lang = 2 + 2 * RAND;
+  quer = W > H; document.body.classList.toggle('quer', quer);
+  const kopf = document.querySelector('header'), k = kopf.getBoundingClientRect(), st = getComputedStyle(kopf);
+  const li = parseFloat(st.paddingLeft) - 8, re = parseFloat(st.paddingRight) - 8; // Aussparungen (Kamera)
+  let w, h, links, top;
+  if (quer) {
+    const oben = k.bottom + 4, unten = 10;
+    S = Math.min((W - li - re - 2 * 54) / lang, (H - oben - unten) / kurz);
+    w = S * lang; h = S * kurz; links = li + (W - li - re - w) / 2; top = oben + (H - oben - unten - h) / 2;
+    Object.assign($('drall').style, { left: links - 47 + 'px', top: top + 'px' });
+    Object.assign($('kraft').style, { left: links + w + 7 + 'px', top: top + 'px', height: h + 'px' });
+  } else {
+    const oben = k.bottom + 32, unten = 14 + (k.top > 0 ? 20 : 0);
+    S = Math.min((W - 62) / kurz, (H - oben - unten) / lang);
+    w = S * kurz; h = S * lang; links = Math.max(6, (W - w - 50) / 2); top = oben + (H - oben - unten - h) / 2;
+    Object.assign($('drall').style, { left: links + w + 7 + 'px', top: top + 'px' });
+    Object.assign($('kraft').style, { left: links + w + 7 + 'px', top: top + 54 + 'px', height: h - 54 + 'px' });
+  }
   Object.assign(cv.style, { width: w + 'px', height: h + 'px', left: links + 'px', top: top + 'px' });
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-  Object.assign($('drall').style, { left: links + w + 7 + 'px', top: top + 'px' });
-  Object.assign($('kraft').style, { left: links + w + 7 + 'px', top: top + 54 + 'px', height: h - 54 + 'px' });
   malBrett();
-  for (const b of bilder) if (b) b.neu = true;
+  for (const b of bilder) if (b) { b.neu = true; b.x = null; }
 }
 
 function malBrett() {
-  brett = document.createElement('canvas'); brett.width = cv.width; brett.height = cv.height;
+  brett = document.createElement('canvas'); brett.width = Math.round(S * (1 + 2 * RAND) * dpr); brett.height = Math.round(S * (2 + 2 * RAND) * dpr);
   const g = brett.getContext('2d'); g.scale(dpr, dpr);
   const w = S * (1 + 2 * RAND), h = S * (2 + 2 * RAND);
   const holz = g.createLinearGradient(0, 0, w, 0);
@@ -136,12 +147,13 @@ function setzKugel(n, k, gr = 1) {
   const b = bilder[n];
   if (b.x !== null && (b.x !== k.x || b.y !== k.y)) {
     const dx = k.x - b.x, dy = k.y - b.y;
-    if (Math.hypot(dx, dy) < 0.3) { b.m = drehe(b.m, dx, dy); b.neu = true; }
+    if (Math.hypot(dx, dy) < 0.3) { b.m = quer ? drehe(b.m, -dy, dx) : drehe(b.m, dx, dy); b.neu = true; }
   }
   b.x = k.x; b.y = k.y;
   if (b.neu) malKugel(n);
   const D = b.cv.width / dpr * gr;
-  c.drawImage(b.cv, px(k.x) - D / 2, px(k.y) - D / 2, D, D);
+  c.save(); c.translate(px(k.x), px(k.y)); if (quer) c.rotate(-Math.PI / 2); // Licht und Ziffern bleiben aufrecht
+  c.drawImage(b.cv, -D / 2, -D / 2, D, D); c.restore();
 }
 
 // ---------- Bild ----------
@@ -163,12 +175,14 @@ function vorschau(k, d) {          // erste Berührung auf der Ziellinie
 const linie = (x1, y1, x2, y2) => { c.beginPath(); c.moveTo(px(x1), px(y1)); c.lineTo(px(x2), px(y2)); c.stroke(); };
 
 function male(zeit) {
-  c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(brett, 0, 0); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+  if (quer) c.setTransform(0, dpr, -dpr, 0, S * (2 + 2 * RAND) * dpr, 0); else c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.drawImage(brett, 0, 0, S * (1 + 2 * RAND), S * (2 + 2 * RAND));
   const ks = lauf ? lauf.b : z.kugeln, W = lauf ? ks[0] : fremd && !binDran() && z.hand ? { ...fremd, an: true } : { ...weisse, an: true };
   fallend = fallend.filter((f) => zeit - f.t < 220);
   for (const f of fallend) { const a = (zeit - f.t) / 220; c.globalAlpha = 1 - a; setzKugel(f.nr, { x: f.x + (f.T.x - f.x) * a, y: f.y + (f.T.y - f.y) * a }, 1 - a * 0.4); c.globalAlpha = 1; }
   c.fillStyle = 'rgba(0,0,0,.3)';
-  ks.forEach((k, i) => { const q = i ? k : W; if (q.an) { c.beginPath(); c.arc(px(q.x) + R * S * 0.22, px(q.y) + R * S * 0.3, R * S * 1.02, 0, 7); c.fill(); } });
+  ks.forEach((k, i) => { const q = i ? k : W; if (q.an) { c.beginPath(); c.arc(px(q.x) + R * S * (quer ? 0.3 : 0.22), px(q.y) + R * S * (quer ? -0.22 : 0.3), R * S * 1.02, 0, 7); c.fill(); } });
   const d = binDran() ? ziel : fremd && !lauf ? fremd : null;
   if (!lauf && d && z.sieger === null && modus) {
     const v = vorschau(W, d);
@@ -305,7 +319,7 @@ function bild(t) {
 
 // ---------- Bedienung ----------
 let zug = null;
-const punkt = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / S - RAND, y: (e.clientY - r.top) / S - RAND }; };
+const punkt = (e) => { const r = cv.getBoundingClientRect(); const a = (e.clientX - r.left) / S - RAND, b = (e.clientY - r.top) / S - RAND; return quer ? { x: b, y: 2 - a } : { x: a, y: b }; };
 cv.addEventListener('pointerdown', (e) => {
   tonAn(); if (!binDran() || zug) return;
   const p = punkt(e); cv.setPointerCapture(e.pointerId);

@@ -19,10 +19,10 @@ const stoss = async (s, anteil = 1) => {
 const frei = (s) => s.waitForFunction(() => window.__billard.frei, null, { timeout: 45000 });
 
 async function computer() {
-  const s = await handy('iPhone 13'); await s.screenshot({ path: B + '1-menue.png' });
+  const s = await handy('iPhone 13 landscape'); await s.screenshot({ path: B + '1-menue.png' });
   await s.click('[data-ki=schwer]'); await s.waitForTimeout(300); await s.screenshot({ path: B + '2-anstoss.png' });
   // Weiße verschieben, zielen, stoßen
-  const t = await s.locator('#tisch').boundingBox(), m = t.width / 1.17, P = (x, y) => [t.x + (x + 0.085) * m, t.y + (y + 0.085) * m];
+  const t = await s.locator('#tisch').boundingBox(), m = t.height / 1.17, P = (x, y) => [t.x + (2.085 - y) * m, t.y + (x + 0.085) * m];
   await s.mouse.move(...P(0.5, 1.5)); await s.mouse.down(); await s.mouse.move(...P(0.42, 1.6), { steps: 8 }); await s.mouse.up();
   const w = await s.evaluate(() => window.__billard.weisse); assert.ok(Math.abs(w.x - 0.42) < 0.02 && Math.abs(w.y - 1.6) < 0.02, 'Weiße verschoben');
   await s.mouse.click(...P(0.5, 0.5));
@@ -38,10 +38,16 @@ async function computer() {
   assert.equal(await s.textContent('#ende h1'), 'Gewonnen!'); await s.screenshot({ path: B + '7-ende.png' });
   console.log('Gegen Computer: ok, Bilder je Sekunde:', fps);
 }
+async function hoch() {            // Hochformat und Drehen mitten im Spiel
+  const s = await handy('iPhone 13'); await s.click('[data-ki=leicht]'); await s.waitForTimeout(300); await s.screenshot({ path: B + '11-hoch.png' });
+  const m = async () => { const t = await s.locator('#tisch').boundingBox(); return t.width > t.height; };
+  assert.equal(await m(), false); await s.setViewportSize({ width: 750, height: 342 }); await s.waitForTimeout(200); assert.equal(await m(), true);
+  console.log('Drehen: ok');
+}
 async function online() {
-  const a = await handy('iPhone SE'); await a.click('#online'); await a.fill('#name', 'Anna'); await a.click('#erstellen');
+  const a = await handy('iPhone SE landscape'); await a.click('#online'); await a.fill('#name', 'Anna'); await a.click('#erstellen');
   await a.waitForSelector('#warten:not([hidden])'); const code = await a.textContent('#raumcode'); await a.screenshot({ path: B + '8-einladen.png' });
-  const b = await handy('Pixel 7', A + '/?raum=' + code); await b.fill('#name', 'Ben'); await b.click('#beitreten');
+  const b = await handy('Pixel 7 landscape', A + '/?raum=' + code); await b.screenshot({ path: B + '8b-beitreten.png' }); await b.fill('#name', 'Ben'); await b.click('#beitreten');
   await a.waitForSelector('#menue', { state: 'hidden' }); await b.waitForSelector('#menue', { state: 'hidden' });
   const [am, zu] = (await a.evaluate(() => window.__billard.frei)) ? [a, b] : [b, a];
   assert.equal(await zu.evaluate(() => window.__billard.frei), false);
@@ -53,4 +59,4 @@ async function online() {
   await b.click('#zurueck'); await b.click('#gehen'); await a.waitForSelector('#ende:not([hidden])'); assert.equal(await a.textContent('#ende h1'), 'Gewonnen!');
   console.log('Online im Handy: ok');
 }
-try { await Promise.all([computer(), online()]); assert.deepEqual(fehler, []); } finally { if (fehler.length) console.log(fehler); await br.close(); }
+try { await Promise.all([computer(), online(), hoch()]); assert.deepEqual(fehler, []); } finally { if (fehler.length) console.log(fehler); await br.close(); }

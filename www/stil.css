@@ -10,7 +10,7 @@ button.haupt{background:var(--gold);border-color:var(--gold);color:#241703}
 button.flach{background:none;border-color:transparent;color:var(--matt)}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
 #spiel{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,#2c241d,#12100e 75%)}
-header{position:absolute;top:env(safe-area-inset-top);left:0;right:0;height:60px;display:flex;gap:8px;padding:8px}
+header{position:absolute;top:env(safe-area-inset-top);left:0;right:0;height:60px;display:flex;gap:8px;padding:8px calc(8px + env(safe-area-inset-right)) 8px calc(8px + env(safe-area-inset-left))}
 #zurueck{width:44px;min-height:44px;padding:0;font-size:26px;line-height:1;flex:none}
 .sp{flex:1;min-width:0;padding:4px 10px;border-radius:12px;background:#1f1a15;border:2px solid transparent}
 .sp.dran{border-color:var(--gold)}
@@ -43,3 +43,19 @@ input{display:block;width:100%;margin-top:4px;padding:12px;border-radius:12px;bo
 #code{text-transform:uppercase;letter-spacing:.2em}
 #raumcode{display:block;font-size:38px;font-weight:800;letter-spacing:.14em;color:var(--gold);user-select:text;-webkit-user-select:text}
 #meldung{color:#ff9a7a;margin-bottom:0}#meldung:empty{display:none}
+/* Querformat: Spieler links und rechts oben, Hinweis dazwischen */
+.quer header{height:48px;padding-top:4px;padding-bottom:2px}
+.quer #zurueck{width:42px;min-height:42px;height:42px}
+.quer .sp{flex:0 1 28%;padding:2px 10px}
+.quer #sp1{margin-left:auto}
+.quer #hinweis{top:env(safe-area-inset-top);left:calc(28% + 74px + env(safe-area-inset-left));right:calc(28% + 20px + env(safe-area-inset-right));height:48px;display:flex;align-items:center;justify-content:center;white-space:normal;font-size:13px;line-height:1.2}
+.quer .decke{padding:10px calc(12px + env(safe-area-inset-right)) 10px calc(12px + env(safe-area-inset-left))}
+.quer .karte{padding:16px 22px}
+.quer #menue .karte{max-width:620px;display:grid;grid-template-columns:2fr 3fr;column-gap:24px;align-items:center}
+.quer #menue .logo{align-self:end}.quer #menue h1{grid-row:2;align-self:start}
+.quer #menue section{grid-column:2;grid-row:1/3}
+.quer #meldung{grid-column:1/3}
+.quer #netz label{margin-top:8px}
+.quer #drallfeld .karte{max-width:560px;display:grid;grid-template-columns:200px 1fr;column-gap:20px;align-items:center}
+.quer #grossekugel{grid-column:1;grid-row:1/4}
+.quer #netz button{margin-top:6px;min-height:44px}.quer #netz label{margin-top:4px}.quer #netz input{padding:9px 12px}
