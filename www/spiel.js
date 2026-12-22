@@ -1,5 +1,7 @@
 import { R, KOPF_Y, TASCHEN, NASEN, gruppeVon, neuesSpiel, darfLiegen, pruefeStoss, starte, schritt, auswerten, rest } from './sim.js';
 import { kiStoss } from './ki.js';
+import { LEVEL } from './level.js';
+import { raetselStart, raetselAuswerten, offen, erlaubt, sterne } from './raetsel.js';
 
 const $ = (id) => document.getElementById(id);
 const FARBEN = ['#f7f2e6', '#f2b91d', '#1f56c4', '#d92d23', '#6b2c91', '#ee7422', '#157a43', '#8a1c2c', '#17171a'];
@@ -16,6 +18,9 @@ let z = neuesSpiel(1), modus = null, stufe = 'mittel', ich = 0, namen = ['', '']
 let lauf = null, danach = null, rest_t = 0, denkt = false, partie = 0;
 let ziel = { dx: 0, dy: -1 }, drall = { x: 0, y: 0 }, kraft = 0, weisse = { ...z.kugeln[0] }, fremd = null, gesendet = false;
 let fallend = [];
+let level = 0, tipp = null, punkte = [];
+try { punkte = JSON.parse(lager.lies('raetsel')) || []; } catch { /* neu anfangen */ }
+if (!Array.isArray(punkte)) punkte = [];
 
 // ---------- Ton ----------
 let ton = null;
@@ -47,14 +52,15 @@ function groesse() {
     const oben = k.bottom + 4, unten = 10;
     S = Math.min((W - li - re - 2 * 54) / lang, (H - oben - unten) / kurz);
     w = S * lang; h = S * kurz; links = li + (W - li - re - w) / 2; top = oben + (H - oben - unten - h) / 2;
-    Object.assign($('drall').style, { left: links - 47 + 'px', top: top + 'px' });
+    ['drall', 'neustart', 'tipp'].forEach((id, i) => Object.assign($(id).style, { left: links - 47 + 'px', top: top + i * 54 + 'px' }));
     Object.assign($('kraft').style, { left: links + w + 7 + 'px', top: top + 'px', height: h + 'px' });
   } else {
     const oben = k.bottom + 32, unten = 14 + (k.top > 0 ? 20 : 0);
     S = Math.min((W - 62) / kurz, (H - oben - unten) / lang);
     w = S * kurz; h = S * lang; links = Math.max(6, (W - w - 50) / 2); top = oben + (H - oben - unten - h) / 2;
-    Object.assign($('drall').style, { left: links + w + 7 + 'px', top: top + 'px' });
-    Object.assign($('kraft').style, { left: links + w + 7 + 'px', top: top + 54 + 'px', height: h - 54 + 'px' });
+    ['drall', 'neustart', 'tipp'].forEach((id, i) => Object.assign($(id).style, { left: links + w + 7 + 'px', top: top + i * 54 + 'px' }));
+    const ab = modus === 'raetsel' ? 162 : 54;
+    Object.assign($('kraft').style, { left: links + w + 7 + 'px', top: top + ab + 'px', height: h - ab + 'px' });
   }
   Object.assign(cv.style, { width: w + 'px', height: h + 'px', left: links + 'px', top: top + 'px' });
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
@@ -183,6 +189,9 @@ function male(zeit) {
   for (const f of fallend) { const a = (zeit - f.t) / 220; c.globalAlpha = 1 - a; setzKugel(f.nr, { x: f.x + (f.T.x - f.x) * a, y: f.y + (f.T.y - f.y) * a }, 1 - a * 0.4); c.globalAlpha = 1; }
   c.fillStyle = 'rgba(0,0,0,.3)';
   ks.forEach((k, i) => { const q = i ? k : W; if (q.an) { c.beginPath(); c.arc(px(q.x) + R * S * (quer ? 0.3 : 0.22), px(q.y) + R * S * (quer ? -0.22 : 0.3), R * S * 1.02, 0, 7); c.fill(); } });
+  if (tipp && binDran()) {         // Lösung gestrichelt zeigen
+    const v = vorschau(W, tipp); c.strokeStyle = '#ffd76a'; c.lineWidth = 3; c.setLineDash([7, 6]); linie(W.x, W.y, v.x, v.y); c.setLineDash([]);
+  }
   const d = binDran() ? ziel : fremd && !lauf ? fremd : null;
   if (!lauf && d && z.sieger === null && modus) {
     const v = vorschau(W, d);
@@ -229,6 +238,16 @@ function anzeige() {
   }
   const frei = binDran();
   $('kraft').classList.toggle('aus', !frei); $('drall').classList.toggle('aus', !frei);
+  if (modus === 'raetsel') {
+    const e = $('sp1'), s = e.querySelector('span'), n = offen(z); s.textContent = '';
+    $('sp0').classList.add('dran');
+    $('sp0').querySelector('span').textContent = n === 1 ? 'noch 1 Kugel' : `noch ${n} Kugeln`;
+    e.querySelector('b').textContent = `Noch ${erlaubt(z) - z.stoesse} Stöße`.replace('Noch 1 Stöße', 'Letzter Stoß');
+    s.textContent = `3 Sterne: ${z.par} ${z.par === 1 ? 'Stoß' : 'Stöße'}`;
+    $('hinweis').className = '';
+    $('hinweis').textContent = lauf ? '' : z.sieger !== null ? z.grund : tipp ? `Tipp: Kraft etwa ${Math.round(tipp.kraft * 100)} %` : z.kugeln[8].an ? 'Schwarze nicht versenken' : 'Versenke alle Kugeln';
+    $('tipp').classList.toggle('aus', !frei || z.stoesse > 0); return;
+  }
   const h = $('hinweis'); h.className = z.foul && !lauf ? 'foul' : '';
   if (!modus || lauf) h.textContent = '';
   else if (z.sieger !== null) h.textContent = z.grund;
@@ -239,7 +258,8 @@ function anzeige() {
   }
 }
 function zeig(id) {
-  for (const s of ['start', 'netz', 'warten']) $(s).hidden = s !== id;
+  for (const s of ['start', 'level', 'netz', 'warten']) $(s).hidden = s !== id;
+  document.querySelector('#menue .karte').classList.toggle('breit', id === 'level');
   $('menue').hidden = !id; if (id) $('meldung').textContent = '';
 }
 
@@ -247,6 +267,7 @@ function zeig(id) {
 function setzeStand(neu) {
   z = neu; lauf = null; danach = null; gesendet = false; fremd = null; kraft = 0; drall = { x: 0, y: 0 }; zeigDrall(); zeigKraft();
   weisse = { x: z.kugeln[0].x, y: z.kugeln[0].y };
+  tipp = null;
   if (z.anstoss) ziel = { dx: 0, dy: -1 };
   anzeige();
   if (z.sieger !== null) return ende();
@@ -269,6 +290,23 @@ function setzeStand(neu) {
 function neu(m, n) {
   partie++; modus = m; denkt = false; namen = n; da = [true, true]; neueBilder(); fallend = []; zeig(null);
   $('ende').hidden = true;
+  for (const id of ['neustart', 'tipp']) $(id).hidden = m !== 'raetsel';
+  groesse();
+}
+function starteLevel(n) {
+  level = n; ich = 0; neu('raetsel', [`Level ${n + 1}`, '']);
+  const s = raetselStart(LEVEL[n]), k = s.kugeln.find((q, i) => i && i !== 8 && q.an), l = Math.hypot(k.x - s.kugeln[0].x, k.y - s.kugeln[0].y);
+  ziel = { dx: (k.x - s.kugeln[0].x) / l, dy: (k.y - s.kugeln[0].y) / l }; setzeStand(s);
+}
+function zeigLevel() {
+  zumMenue(); zeig('level'); const liste = $('levelliste'); liste.textContent = '';
+  let auf = 0; while (auf < LEVEL.length && punkte[auf]) auf++;
+  LEVEL.forEach((_, n) => {        // immer drei ungelöste Level offen, damit niemand festhängt
+    const b = document.createElement('button'), s = document.createElement('small'), p = Math.min(3, punkte[n] | 0);
+    s.textContent = p ? '★'.repeat(p) + '☆'.repeat(3 - p) : '\u00a0'; b.append(String(n + 1), s);
+    b.setAttribute('aria-label', `Level ${n + 1}${p ? `, ${p} Sterne` : ''}`);
+    b.disabled = !p && n > auf + 2; b.onclick = () => { tonAn(); starteLevel(n); }; liste.append(b);
+  });
 }
 function lokal(m, s) {
   stufe = s || stufe; ich = 0; neu(m, m === 'ki' ? ['Du', `Computer (${stufe})`] : ['Spieler 1', 'Spieler 2']);
@@ -286,6 +324,17 @@ function losgestossen() {
   if (modus === 'online') { gesendet = true; schicke({ t: 'stoss', nr: z.nr, ...s }); anzeige(); } else stosse(s);
 }
 function ende() {
+  $('zummenue').textContent = modus === 'raetsel' ? 'Alle Level' : 'Menü';
+  $('ende').querySelector('p').className = '';
+  if (modus === 'raetsel') {
+    const gut = z.sieger === 0, s = gut ? sterne(z) : 0, letztes = level === LEVEL.length - 1;
+    if (s > (punkte[level] | 0)) { for (let i = 0; i < level; i++) punkte[i] |= 0; punkte[level] = s; lager.schreib('raetsel', JSON.stringify(punkte)); }
+    $('ende').querySelector('h1').textContent = gut ? 'Geschafft!' : 'Knapp daneben';
+    const p = $('ende').querySelector('p'); p.textContent = gut ? '★'.repeat(s) + '☆'.repeat(3 - s) : z.grund; if (gut) p.className = 'stern';
+    $('nochmal').textContent = !gut ? 'Nochmal' : letztes ? 'Alle Level' : 'Nächstes Level'; $('zummenue').hidden = gut && letztes;
+    $('nochmal').disabled = false; $('ende').hidden = false; return;
+  }
+  $('zummenue').hidden = false;
   const gew = modus === 'zwei' ? `${namen[z.sieger]} gewinnt!` : z.sieger === ich ? 'Gewonnen!' : 'Verloren';
   $('ende').querySelector('h1').textContent = gew; $('ende').querySelector('p').textContent = z.grund;
   $('nochmal').textContent = modus === 'online' ? 'Revanche' : 'Nochmal'; $('nochmal').disabled = false; $('ende').hidden = false; $('frage').hidden = true;
@@ -312,7 +361,7 @@ function bild(t) {
     }
     if (laut) klick(1500 + laut * 250, laut * 0.12, 0.045);
     lauf.ereignisse.length = 0;
-    if (fertig) setzeStand(danach || auswerten(z, lauf));
+    if (fertig) setzeStand(danach || (modus === 'raetsel' ? raetselAuswerten : auswerten)(z, lauf));
   }
   male(t); requestAnimationFrame(bild);
 }
@@ -445,9 +494,15 @@ $('teilen').onclick = async () => {
 document.querySelectorAll('[data-ki]').forEach((b) => { b.onclick = () => { tonAn(); lokal('ki', b.dataset.ki); }; });
 $('zuzweit').onclick = () => { tonAn(); lokal('zwei'); };
 $('online').onclick = () => { tonAn(); zeig('netz'); };
-$('netzzurueck').onclick = zumMenue; $('wartenweg').onclick = zumMenue; $('zummenue').onclick = zumMenue;
-$('nochmal').onclick = () => { if (modus === 'online') schicke({ t: 'revanche' }); else lokal(modus); };
+$('netzzurueck').onclick = zumMenue; $('wartenweg').onclick = zumMenue; $('zummenue').onclick = () => (modus === 'raetsel' ? zeigLevel() : zumMenue());
+$('raetsel').onclick = () => { tonAn(); zeigLevel(); }; $('levelzurueck').onclick = zumMenue;
+$('neustart').onclick = () => starteLevel(level);
+$('tipp').onclick = () => { if (!binDran() || z.stoesse) return; const [dx, dy, k] = LEVEL[level].l[0]; tipp = { dx, dy, kraft: k }; ziel = { dx, dy }; anzeige(); };
+$('nochmal').onclick = () => {
+  if (modus === 'raetsel') return z.sieger !== 0 ? starteLevel(level) : level === LEVEL.length - 1 ? zeigLevel() : starteLevel(level + 1);
+  if (modus === 'online') schicke({ t: 'revanche' }); else lokal(modus); };
 $('zurueck').onclick = () => {
+  if (modus === 'raetsel') return zeigLevel();
   if (z.sieger !== null) return zumMenue();
   $('frage').querySelector('p').textContent = modus === 'online' ? 'Dein Freund gewinnt dann.' : 'Diese Partie geht verloren.'; $('frage').hidden = false;
 };

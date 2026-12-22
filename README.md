@@ -1,6 +1,6 @@
 # Billard
 
-8-Ball fürs Handy: gegen den Computer (drei Stufen), zu zweit an einem Gerät oder online gegen Freunde per Code oder Link.
+Billard-Rätsel mit 40 Levels und 8-Ball fürs Handy: gegen den Computer (drei Stufen), zu zweit an einem Gerät oder online gegen Freunde per Code oder Link.
 
 ## So wird gespielt
 - **Zielen:** auf dem Tisch ziehen oder antippen. **Stoßen:** Regler rechts nach unten ziehen und loslassen.

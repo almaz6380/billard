@@ -59,3 +59,12 @@ input{display:block;width:100%;margin-top:4px;padding:12px;border-radius:12px;bo
 .quer #drallfeld .karte{max-width:560px;display:grid;grid-template-columns:200px 1fr;column-gap:20px;align-items:center}
 .quer #grossekugel{grid-column:1;grid-row:1/4}
 .quer #netz button{margin-top:6px;min-height:44px}.quer #netz label{margin-top:4px}.quer #netz input{padding:9px 12px}
+.rund{position:absolute;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:20px;line-height:1}
+#levelliste{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+#levelliste button{margin:0;min-height:52px;padding:4px 0;line-height:1.2}
+#levelliste small{display:block;font-size:11px;color:var(--gold);letter-spacing:1px}
+.quer #menue .karte.breit{display:block}
+.breit .logo,.breit h1{display:none}
+.quer #levelliste{grid-template-columns:repeat(10,1fr);gap:6px}
+.quer #levelliste button{min-height:46px}
+#ende .stern{font-size:34px;color:var(--gold);letter-spacing:6px;margin:0}

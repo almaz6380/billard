@@ -44,6 +44,20 @@ async function hoch() {            // Hochformat und Drehen mitten im Spiel
   assert.equal(await m(), false); await s.setViewportSize({ width: 750, height: 342 }); await s.waitForTimeout(200); assert.equal(await m(), true);
   console.log('Drehen: ok');
 }
+async function raetsel() {
+  const s = await handy('iPhone 13 landscape'); await s.click('#raetsel'); await s.screenshot({ path: B + '12-level.png' });
+  assert.equal(await s.locator('#levelliste button').count(), 40); assert.equal(await s.locator('#levelliste button:enabled').count(), 3);
+  await s.click('#levelliste button >> nth=0'); await s.click('#tipp'); await s.screenshot({ path: B + '13-tipp.png' });
+  const k = await s.evaluate(async () => (await import('./level.js')).LEVEL[0].l[0][2]);
+  await (await stoss(s, k))(); await s.waitForSelector('#ende:not([hidden])', { timeout: 20000 });
+  assert.equal(await s.textContent('#ende h1'), 'Geschafft!'); assert.equal(await s.textContent('#ende p'), '★★★'); await s.screenshot({ path: B + '14-geschafft.png' });
+  await s.click('#nochmal'); assert.equal(await s.textContent('#sp0 b'), 'Level 2'); await s.click('#zurueck');
+  assert.equal(await s.locator('#levelliste button:enabled').count(), 4); await s.reload(); await s.click('#raetsel');
+  assert.match(await s.textContent('#levelliste button >> nth=0'), /★★★/);
+  // Danach muss das normale Spiel wieder normal aussehen
+  await s.click('#levelzurueck'); await s.click('#zuzweit'); assert.equal(await s.locator('#tipp').isVisible(), false); assert.equal(await s.textContent('#sp1 b'), 'Spieler 2');
+  console.log('Rätsel: ok');
+}
 async function online() {
   const a = await handy('iPhone SE landscape'); await a.click('#online'); await a.fill('#name', 'Anna'); await a.click('#erstellen');
   await a.waitForSelector('#warten:not([hidden])'); const code = await a.textContent('#raumcode'); await a.screenshot({ path: B + '8-einladen.png' });
@@ -59,4 +73,4 @@ async function online() {
   await b.click('#zurueck'); await b.click('#gehen'); await a.waitForSelector('#ende:not([hidden])'); assert.equal(await a.textContent('#ende h1'), 'Gewonnen!');
   console.log('Online im Handy: ok');
 }
-try { await Promise.all([computer(), online(), hoch()]); assert.deepEqual(fehler, []); } finally { if (fehler.length) console.log(fehler); await br.close(); }
+try { await Promise.all([computer(), online(), hoch(), raetsel()]); assert.deepEqual(fehler, []); } finally { if (fehler.length) console.log(fehler); await br.close(); }

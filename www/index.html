@@ -19,6 +19,8 @@
   <div id="hinweis" role="status"></div>
   <canvas id="tisch"></canvas>
   <div id="kraft" aria-label="Stoßstärke: nach unten ziehen und loslassen"><i></i><em>ZIEHEN</em></div>
+  <button id="neustart" class="rund" aria-label="Level neu starten" hidden>↻</button>
+  <button id="tipp" class="rund" aria-label="Tipp zeigen" hidden>?</button>
   <button id="drall" aria-label="Drall einstellen"><i></i></button>
 </div>
 <div id="drallfeld" class="decke" hidden>
@@ -31,10 +33,16 @@
     <div class="logo" aria-hidden="true"><i>8</i></div>
     <h1>Billard</h1>
     <section id="start">
+      <button id="raetsel" class="haupt">Billard-Rätsel</button>
       <p class="klein">Gegen den Computer</p>
       <div class="reihe"><button data-ki="leicht">Leicht</button><button data-ki="mittel">Mittel</button><button data-ki="schwer">Schwer</button></div>
       <button id="zuzweit">Zu zweit an einem Handy</button>
-      <button id="online" class="haupt">Online gegen Freunde</button>
+      <button id="online">Online gegen Freunde</button>
+    </section>
+    <section id="level" hidden>
+      <p class="klein">Versenke alle farbigen Kugeln. Die schwarze muss liegen bleiben.</p>
+      <div id="levelliste"></div>
+      <button id="levelzurueck" class="flach">Zurück</button>
     </section>
     <section id="netz" hidden>
       <label>Dein Name<input id="name" maxlength="14" autocomplete="nickname"></label>
