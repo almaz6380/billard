@@ -28,11 +28,29 @@ jobs:
         with: { distribution: temurin, java-version: 21, cache: gradle }
       - run: npm ci
       - run: npx cap sync android
-      - run: ./gradlew assembleDebug bundleRelease --no-daemon --stacktrace
+      - run: ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon --stacktrace
         working-directory: android
         env: { BUILD_NUMMER: "${{ github.run_number }}" }
       - uses: actions/upload-artifact@v4
         with: { name: billard-android-test, path: android/app/build/outputs/apk/debug/app-debug.apk }
+      - uses: actions/upload-artifact@v4
+        with: { name: billard-android-unsigniert, path: android/app/build/outputs/bundle/release/app-release.aab }
+      - name: Store-Version für den Emulator mit Wegwerf-Schlüssel signieren
+        run: |
+          keytool -genkeypair -keystore test.jks -storepass testtest -alias t -keyalg RSA -dname CN=Test
+          $(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner sign --ks test.jks --ks-pass pass:testtest --out test.apk android/app/build/outputs/apk/release/app-release-unsigned.apk
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Im Emulator starten und Bild machen
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          script: sh werkzeug/emulator-test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: billard-android-bild, path: "bild*.png" }
   iphone:
     runs-on: macos-26   # Xcode 26 genügt; für xcode-27 war zweimal kein Mac frei
     timeout-minutes: 40
