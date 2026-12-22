@@ -29,7 +29,7 @@ Alle Texte in `www/texte.js` (18 Sprachen, Standard Englisch), nie Text direkt i
 - `www/app.js`: Werbung und Kauf. Reihenfolge immer **Apple-Abfrage → Einwilligung → AdMob**; nach Ablehnung nur nicht-personalisiert.
 - App-Start-Werbung erst ab dem 4. Start, Interstitial nach jeder 3. Runde (Abstand 2 Minuten), Banner nur im Menü, Video freiwillig für Tipps.
 - Im Repo stehen nur Googles Test-IDs. Echte IDs kommen erst beim Store-Build über `ADMOB_IDS` / `ADMOB_APP_ID` (`werkzeug/store-ids.mjs`).
-- Kauf „Werbung entfernen“: `at.gallab.billard.removeads`, einmalig.
+- Kauf „Werbung entfernen“: `at.gallab.billard.removeads`, einmalig, 3,99 €. Bei Apple angelegt (bereit zum Einreichen). Bei Google erst nach dem ersten Upload möglich: `werkzeug/kauf-google.py`.
 - `.github/workflows/test-builds.yml` baut Test-Versionen und lädt nichts hoch.
 - **Nie ohne ausdrückliche Freigabe des Users in die Stores hochladen oder einreichen.**
 
