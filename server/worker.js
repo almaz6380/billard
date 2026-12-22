@@ -75,14 +75,14 @@ export class Raum extends DurableObject {
       return;
     }
     const r = await this.ctx.storage.get('raum');
-    if (!r) { ws.send('{"t":"fehler","text":"Diesen Raum gibt es nicht (mehr)."}'); return ws.close(4004, 'kein Raum'); }
+    if (!r) { ws.send('{"t":"fehler","text":"keinRaum"}'); return ws.close(4004, 'kein Raum'); }
 
     if (m.t === 'hallo') {
       if (p >= 0 || typeof m.id !== 'string' || m.id.length < 16 || m.id.length > 64) return;
-      const name = String(m.name ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14) || 'Gast';
+      const name = String(m.name ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14) || '?';
       let platz = r.spieler.findIndex((s) => s.id === m.id);
       if (platz < 0) {
-        if (r.spieler.length >= 2) { ws.send('{"t":"fehler","text":"Hier spielen schon zwei."}'); return ws.close(4003, 'voll'); }
+        if (r.spieler.length >= 2) { ws.send('{"t":"fehler","text":"raumvoll"}'); return ws.close(4003, 'voll'); }
         platz = r.spieler.push({ id: m.id, name }) - 1;
         if (r.spieler.length === 2) { r.beginnt = zufallszahl() % 2; r.z = neuesSpiel(zufallszahl(), r.beginnt); }
       } else r.spieler[platz].name = name;
@@ -99,7 +99,7 @@ export class Raum extends DurableObject {
       await this.sichern(r);
       for (const q of [0, 1]) this.sende(q, { t: 'stoss', s, z: r.z });
     } else if (m.t === 'aufgeben' && r.z.sieger === null) {
-      r.z = { ...r.z, sieger: 1 - p, grund: `${r.spieler[p].name} gibt auf`, nr: r.z.nr + 1 };
+      r.z = { ...r.z, sieger: 1 - p, grund: 'g_aufgabe', nr: r.z.nr + 1 };
       await this.sichern(r);
       this.stand(r);
     } else if (m.t === 'revanche' && r.z.sieger !== null) {

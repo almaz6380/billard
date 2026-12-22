@@ -31,10 +31,10 @@ const gruppen = ['voll', 'halb'];
   assert.ok(st(z, 0, -1, 0.35, -1).nach.kugeln[0].y > 1.3); assert.ok(st(z, 0, -1, 0.35, 1).nach.kugeln[0].y < 1.15); }
 // Fouls: nichts getroffen, falsche Gruppe, Weiße versenkt
 { const z = leer({ 0: [0.5, 1.5], 1: [0.2, 0.4], 9: [0.5, 1.2], 8: [0.9, 0.7] }, { gruppen });
-  let n = st(z, 1, 0, 0.1).nach; assert.equal(n.foul, 'Keine Kugel getroffen'); assert.equal(n.hand, 1); assert.equal(n.dran, 1);
-  assert.equal(st(z, 0, -1, 0.4).nach.foul, 'Falsche Kugel zuerst getroffen');
+  let n = st(z, 1, 0, 0.1).nach; assert.equal(n.foul, 'f_nichts'); assert.equal(n.hand, 1); assert.equal(n.dran, 1);
+  assert.equal(st(z, 0, -1, 0.4).nach.foul, 'f_falsch');
   const w = leer({ 0: [0.2, 0.2], 1: [0.5, 1], 9: [0.8, 1], 8: [0.5, 1.5] }, { gruppen });
-  n = st(w, -1, -1, 0.3).nach; assert.equal(n.foul, 'Weiße versenkt'); assert.ok(n.kugeln[0].an); }
+  n = st(w, -1, -1, 0.3).nach; assert.equal(n.foul, 'f_weisse'); assert.ok(n.kugeln[0].an); }
 // Acht: richtig = Sieg, zu früh = Niederlage
 { const p = { 0: [0.5, 0.5], 8: [0.3, 0.3], 9: [0.2, 1.5] };
   let n = st(leer(p, { gruppen }), -1, -1, 0.35).nach; assert.equal(n.sieger, 0, n.grund);

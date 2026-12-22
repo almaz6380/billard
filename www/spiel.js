@@ -1,5 +1,6 @@
 import { R, KOPF_Y, TASCHEN, NASEN, gruppeVon, neuesSpiel, darfLiegen, pruefeStoss, starte, schritt, auswerten, rest } from './sim.js';
 import { kiStoss } from './ki.js';
+import { TEXTE, NAMEN, waehle } from './texte.js';
 import { LEVEL } from './level.js';
 import { raetselStart, raetselAuswerten, offen, erlaubt, sterne } from './raetsel.js';
 
@@ -13,6 +14,16 @@ const lager = {
   lies(k) { try { return localStorage.getItem('bi_' + k); } catch { return null; } },
   schreib(k, v) { try { localStorage.setItem('bi_' + k, v); } catch { /* ohne Speicher spielbar */ } },
 };
+
+// ---------- Sprache ----------
+let sprache = NAMEN[lager.lies('sprache')] ? lager.lies('sprache') : waehle(navigator.languages || [navigator.language || 'en']);
+const t = (k, w = {}) => TEXTE[sprache][k].replace(/\{(\w+)\}/g, (_, n) => w[n] ?? '');
+function setzeSprache(s) {
+  sprache = s; document.documentElement.lang = s; document.documentElement.dir = s === 'ar' ? 'rtl' : 'ltr'; document.title = t('titel');
+  document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll('[data-l]').forEach((e) => e.setAttribute('aria-label', t(e.dataset.l)));
+  $('sprachwahl').value = s;
+}
 
 let z = neuesSpiel(1), modus = null, stufe = 'mittel', ich = 0, namen = ['', ''], da = [true, true];
 let lauf = null, danach = null, rest_t = 0, denkt = false, partie = 0;
@@ -229,8 +240,8 @@ function anzeige() {
     const e = $('sp' + p); e.className = 'sp' + (z.dran === p && z.sieger === null ? ' dran' : '') + (da[p] ? '' : ' weg');
     e.querySelector('b').textContent = namen[p]; const s = e.querySelector('span'); s.textContent = '';
     const g = z.gruppen[p];
-    if (!da[p]) s.textContent = 'nicht verbunden';
-    else if (!g) s.textContent = 'noch offen';
+    if (!da[p]) s.textContent = t('weg');
+    else if (!g) s.textContent = t('offen');
     else {
       const l = []; for (let i = 1; i < 16; i++) if (z.kugeln[i].an && gruppeVon(i) === g) l.push(i);
       for (const n of l.length ? l : [8]) { const i = document.createElement('i'); i.style.background = n > 8 ? `linear-gradient(#f7f2e6 24%,${farbe(n)} 24% 76%,#f7f2e6 76%)` : farbe(n); s.append(i); }
@@ -241,22 +252,23 @@ function anzeige() {
   if (modus === 'raetsel') {
     const e = $('sp1'), s = e.querySelector('span'), n = offen(z); s.textContent = '';
     $('sp0').classList.add('dran');
-    $('sp0').querySelector('span').textContent = n === 1 ? 'noch 1 Kugel' : `noch ${n} Kugeln`;
-    e.querySelector('b').textContent = `Noch ${erlaubt(z) - z.stoesse} Stöße`.replace('Noch 1 Stöße', 'Letzter Stoß');
-    s.textContent = `3 Sterne: ${z.par} ${z.par === 1 ? 'Stoß' : 'Stöße'}`;
+    $('sp0').querySelector('span').textContent = t('kugeln', { n });
+    e.querySelector('b').textContent = t('stoesse', { n: erlaubt(z) - z.stoesse });
+    s.textContent = `★★★ ${z.par}`;
     $('hinweis').className = '';
-    $('hinweis').textContent = lauf ? '' : z.sieger !== null ? z.grund : tipp ? `Tipp: Kraft etwa ${Math.round(tipp.kraft * 100)} %` : z.kugeln[8].an ? 'Schwarze nicht versenken' : 'Versenke alle Kugeln';
+    $('hinweis').textContent = lauf ? '' : z.sieger !== null ? t(z.grund) : tipp ? t('tippkraft', { n: Math.round(tipp.kraft * 100) }) : t(z.kugeln[8].an ? 'g_schwarz' : 'allesweg');
     $('tipp').classList.toggle('aus', !frei || z.stoesse > 0); return;
   }
   const h = $('hinweis'); h.className = z.foul && !lauf ? 'foul' : '';
   if (!modus || lauf) h.textContent = '';
-  else if (z.sieger !== null) h.textContent = z.grund;
+  else if (z.sieger !== null) h.textContent = grund();
   else {
-    const wer = modus === 'zwei' ? `${namen[z.dran]} ist dran` : z.dran === ich ? 'Du bist dran' : `${namen[z.dran]} ist dran`;
-    const g = z.gruppen[z.dran], was = z.hand && frei ? 'Weiße verschieben' : g ? (rest(z, g) ? (g === 'voll' ? 'Volle' : 'Halbe') : 'jetzt die Acht') : '';
-    h.textContent = [z.foul ? `Foul: ${z.foul}` : '', z.foul && was && frei ? was : z.foul ? '' : wer, z.foul ? '' : was].filter(Boolean).join(' · ');
+    const wer = modus !== 'zwei' && z.dran === ich ? t('duDran') : t('dran', { name: namen[z.dran] });
+    const g = z.gruppen[z.dran], was = z.hand && frei ? t('verschieben') : g ? t(rest(z, g) ? g : 'acht') : '';
+    h.textContent = [z.foul ? `${t('foul')}: ${t(z.foul)}` : '', z.foul && was && frei ? was : z.foul ? '' : wer, z.foul ? '' : was].filter(Boolean).join(' · ');
   }
 }
+const grund = () => (z.grund ? t(z.grund, { name: namen[1 - z.sieger] }) : '');
 function zeig(id) {
   for (const s of ['start', 'level', 'netz', 'warten']) $(s).hidden = s !== id;
   document.querySelector('#menue .karte').classList.toggle('breit', id === 'level');
@@ -294,7 +306,7 @@ function neu(m, n) {
   groesse();
 }
 function starteLevel(n) {
-  level = n; ich = 0; neu('raetsel', [`Level ${n + 1}`, '']);
+  level = n; ich = 0; neu('raetsel', [t('level', { n: n + 1 }), '']);
   const s = raetselStart(LEVEL[n]), k = s.kugeln.find((q, i) => i && i !== 8 && q.an), l = Math.hypot(k.x - s.kugeln[0].x, k.y - s.kugeln[0].y);
   ziel = { dx: (k.x - s.kugeln[0].x) / l, dy: (k.y - s.kugeln[0].y) / l }; setzeStand(s);
 }
@@ -304,12 +316,12 @@ function zeigLevel() {
   LEVEL.forEach((_, n) => {        // immer drei ungelöste Level offen, damit niemand festhängt
     const b = document.createElement('button'), s = document.createElement('small'), p = Math.min(3, punkte[n] | 0);
     s.textContent = p ? '★'.repeat(p) + '☆'.repeat(3 - p) : '\u00a0'; b.append(String(n + 1), s);
-    b.setAttribute('aria-label', `Level ${n + 1}${p ? `, ${p} Sterne` : ''}`);
+    b.setAttribute('aria-label', `${t('level', { n: n + 1 })}${p ? ` ${p}/3` : ''}`);
     b.disabled = !p && n > auf + 2; b.onclick = () => { tonAn(); starteLevel(n); }; liste.append(b);
   });
 }
 function lokal(m, s) {
-  stufe = s || stufe; ich = 0; neu(m, m === 'ki' ? ['Du', `Computer (${stufe})`] : ['Spieler 1', 'Spieler 2']);
+  stufe = s || stufe; ich = 0; neu(m, m === 'ki' ? [t('du'), `${t('pc')} · ${t(stufe)}`] : [t('spieler', { n: 1 }), t('spieler', { n: 2 })]);
   setzeStand(neuesSpiel((Math.random() * 2 ** 32) >>> 0, 0));
 }
 function stosse(s, stand) {
@@ -324,20 +336,20 @@ function losgestossen() {
   if (modus === 'online') { gesendet = true; schicke({ t: 'stoss', nr: z.nr, ...s }); anzeige(); } else stosse(s);
 }
 function ende() {
-  $('zummenue').textContent = modus === 'raetsel' ? 'Alle Level' : 'Menü';
+  $('zummenue').textContent = t(modus === 'raetsel' ? 'allelevel' : 'menue');
   $('ende').querySelector('p').className = '';
   if (modus === 'raetsel') {
     const gut = z.sieger === 0, s = gut ? sterne(z) : 0, letztes = level === LEVEL.length - 1;
     if (s > (punkte[level] | 0)) { for (let i = 0; i < level; i++) punkte[i] |= 0; punkte[level] = s; lager.schreib('raetsel', JSON.stringify(punkte)); }
-    $('ende').querySelector('h1').textContent = gut ? 'Geschafft!' : 'Knapp daneben';
-    const p = $('ende').querySelector('p'); p.textContent = gut ? '★'.repeat(s) + '☆'.repeat(3 - s) : z.grund; if (gut) p.className = 'stern';
-    $('nochmal').textContent = !gut ? 'Nochmal' : letztes ? 'Alle Level' : 'Nächstes Level'; $('zummenue').hidden = gut && letztes;
+    $('ende').querySelector('h1').textContent = t(gut ? 'geschafft' : 'daneben');
+    const p = $('ende').querySelector('p'); p.textContent = gut ? '★'.repeat(s) + '☆'.repeat(3 - s) : t(z.grund); if (gut) p.className = 'stern';
+    $('nochmal').textContent = t(!gut ? 'nochmal' : letztes ? 'allelevel' : 'naechstes'); $('zummenue').hidden = gut && letztes;
     $('nochmal').disabled = false; $('ende').hidden = false; return;
   }
   $('zummenue').hidden = false;
-  const gew = modus === 'zwei' ? `${namen[z.sieger]} gewinnt!` : z.sieger === ich ? 'Gewonnen!' : 'Verloren';
-  $('ende').querySelector('h1').textContent = gew; $('ende').querySelector('p').textContent = z.grund;
-  $('nochmal').textContent = modus === 'online' ? 'Revanche' : 'Nochmal'; $('nochmal').disabled = false; $('ende').hidden = false; $('frage').hidden = true;
+  const gew = modus === 'zwei' ? t('gewinnt', { name: namen[z.sieger] }) : t(z.sieger === ich ? 'gewonnen' : 'verloren');
+  $('ende').querySelector('h1').textContent = gew; $('ende').querySelector('p').textContent = grund();
+  $('nochmal').textContent = t(modus === 'online' ? 'revanche' : 'nochmal'); $('nochmal').disabled = false; $('ende').hidden = false; $('frage').hidden = true;
 }
 function zumMenue() {
   partie++; modus = null; lauf = null; denkt = false; trenne(); $('ende').hidden = true; $('frage').hidden = true;
@@ -435,7 +447,7 @@ function zeigZiel(sofort) {
   if (!sofort && t - zuletzt < 80) return; zuletzt = t; schicke({ t: 'ziel', ...ziel, ...weisse });
 }
 function trenne() { raum = null; clearInterval(ping); clearTimeout(neuTimer); const a = ws; ws = null; a?.close(); }
-function meinName() { const n = $('name').value.trim() || 'Gast'; lager.schreib('name', n); return n; }
+function meinName() { const n = $('name').value.trim(); if (n) lager.schreib('name', n); return n || t('gast'); }
 
 function verbinde(code) {
   raum = code; const s = ws = new WebSocket(SERVER.replace(/^http/, 'ws') + '/api/raum/' + code);
@@ -444,17 +456,15 @@ function verbinde(code) {
   s.onclose = (e) => {
     if (ws !== s) return; clearInterval(ping); ws = null;
     if (e.code >= 4000 && e.code < 4100) {
-      const text = e.code === 4000 ? 'Das Spiel ist in einem anderen Fenster offen.' : e.code === 4001 ? 'Der Raum ist abgelaufen.' : letzterFehler;
+      const text = t(e.code === 4000 ? 'fenster' : e.code === 4003 ? 'raumvoll' : 'keinRaum');
       zumMenue(); zeig('netz'); $('meldung').textContent = text; return;
     }
-    if (modus === 'online') { da[ich] = false; anzeige(); } else $('meldung').textContent = 'Keine Verbindung, neuer Versuch …';
+    if (modus === 'online') { da[ich] = false; anzeige(); } else $('meldung').textContent = t('keineVerb');
     neuTimer = setTimeout(() => raum && verbinde(raum), Math.min(8000, 500 * 2 ** versuch++));
   };
 }
-let letzterFehler = 'Beitreten nicht möglich.';
 function empfange(m) {
-  if (m.t === 'fehler') letzterFehler = m.text;
-  else if (m.t === 'da') { da[m.platz] = m.da; anzeige(); }
+  if (m.t === 'da') { da[m.platz] = m.da; anzeige(); }
   else if (m.t === 'ziel') { if (!lauf && z.dran !== ich) fremd = m; }
   else if (m.t === 'stoss') {
     if (lauf) setzeStand(danach || auswerten(z, lauf)); // war noch am Zeigen: sofort aufholen
@@ -466,27 +476,27 @@ function empfange(m) {
     namen = m.namen; da = m.da;
     if (lauf && danach && danach.nr === m.z.nr) return anzeige();
     setzeStand(m.z);
-    if (m.revanche[ich]) { $('nochmal').disabled = true; $('nochmal').textContent = 'Warte auf Antwort …'; }
-    else if (m.revanche[1 - ich]) $('ende').querySelector('p').textContent = `${namen[1 - ich]} möchte eine Revanche!`;
+    if (m.revanche[ich]) { $('nochmal').disabled = true; $('nochmal').textContent = t('antwort'); }
+    else if (m.revanche[1 - ich]) $('ende').querySelector('p').textContent = t('willRevanche', { name: namen[1 - ich] });
   }
 }
 $('erstellen').onclick = async () => {
   $('erstellen').disabled = true; $('meldung').textContent = '';
   try {
     const a = await fetch(SERVER + '/api/neu', { method: 'POST' }); if (!a.ok) throw 0; verbinde((await a.json()).code);
-  } catch { $('meldung').textContent = 'Server nicht erreichbar. Bist du online?'; }
+  } catch { $('meldung').textContent = t('keinServer'); }
   $('erstellen').disabled = false;
 };
 $('beitreten').onclick = () => {
   const code = $('code').value.trim().toUpperCase();
-  if (!/^[A-Z2-9]{6}$/.test(code)) { $('meldung').textContent = 'Der Code hat 6 Zeichen.'; return; }
+  if (!/^[A-Z2-9]{6}$/.test(code)) { $('meldung').textContent = t('codeFalsch'); return; }
   $('meldung').textContent = ''; verbinde(code);
 };
 $('teilen').onclick = async () => {
-  const url = `${SERVER}/?raum=${raum}`, text = `Spiel Billard gegen mich! Code: ${raum}`;
+  const url = `${SERVER}/?raum=${raum}`, text = t('einladung', { code: raum });
   try {
-    if (navigator.share) await navigator.share({ title: 'Billard', text, url });
-    else { await navigator.clipboard.writeText(`${text} ${url}`); $('teilen').textContent = 'Link kopiert'; setTimeout(() => { $('teilen').textContent = 'Einladung teilen'; }, 2000); }
+    if (navigator.share) await navigator.share({ title: t('titel'), text, url });
+    else { await navigator.clipboard.writeText(`${text} ${url}`); $('teilen').textContent = t('kopiert'); setTimeout(() => { $('teilen').textContent = t('teilen'); }, 2000); }
   } catch { /* abgebrochen */ }
 };
 
@@ -504,13 +514,16 @@ $('nochmal').onclick = () => {
 $('zurueck').onclick = () => {
   if (modus === 'raetsel') return zeigLevel();
   if (z.sieger !== null) return zumMenue();
-  $('frage').querySelector('p').textContent = modus === 'online' ? 'Dein Freund gewinnt dann.' : 'Diese Partie geht verloren.'; $('frage').hidden = false;
+  $('frage').querySelector('p').textContent = t(modus === 'online' ? 'freundgewinnt' : 'partieweg'); $('frage').hidden = false;
 };
 $('bleiben').onclick = () => { $('frage').hidden = true; };
 $('gehen').onclick = () => { if (modus === 'online') schicke({ t: 'aufgeben' }); zumMenue(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && raum && !ws) { clearTimeout(neuTimer); verbinde(raum); } });
 addEventListener('resize', groesse);
 
+for (const [s, n] of Object.entries(NAMEN)) $('sprachwahl').append(new Option(n, s));
+$('sprachwahl').onchange = (e) => { lager.schreib('sprache', e.target.value); setzeSprache(e.target.value); anzeige(); };
+setzeSprache(sprache);
 $('name').value = lager.lies('name') || '';
 neueBilder(); groesse(); setzeStandLeer(); zeigDrall();
 const ein = new URLSearchParams(location.search).get('raum');

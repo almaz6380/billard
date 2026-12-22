@@ -7,8 +7,8 @@ const { chromium, devices } = createRequire(import.meta.url)('playwright');
 const A = process.argv[2] || 'http://localhost:8787', B = fileURLToPath(new URL('./bilder/', import.meta.url));
 mkdirSync(B, { recursive: true });
 const br = await chromium.launch(), fehler = [];
-async function handy(geraet, url = A) {
-  const x = await br.newContext({ ...devices[geraet] }), s = await x.newPage();
+async function handy(geraet, url = A, locale = 'en-US') {
+  const x = await br.newContext({ ...devices[geraet], locale }), s = await x.newPage();
   s.on('pageerror', (e) => fehler.push(geraet + ': ' + e.message)); s.on('console', (m) => m.type() === 'error' && fehler.push(m.text()));
   await s.goto(url); await s.waitForFunction(() => window.__billard); return s;
 }
@@ -35,7 +35,7 @@ async function computer() {
   // Partie-Ende
   await s.evaluate(() => { const z = structuredClone(window.__billard.z); z.kugeln.forEach((k, i) => { k.an = i === 0 || i === 8 || i === 9; }); Object.assign(z.kugeln[0], { x: 0.5, y: 0.5 }); Object.assign(z.kugeln[8], { x: 0.3, y: 0.3 }); Object.assign(z.kugeln[9], { x: 0.8, y: 1.5 }); Object.assign(z, { dran: 0, gruppen: ['voll', 'halb'], hand: 0, anstoss: false, foul: '' }); window.__billard.setze(z); window.__billard.ziele({ dx: -Math.SQRT1_2, dy: -Math.SQRT1_2 }); });
   await (await stoss(s, 0.4))(); await s.waitForSelector('#ende:not([hidden])', { timeout: 20000 });
-  assert.equal(await s.textContent('#ende h1'), 'Gewonnen!'); await s.screenshot({ path: B + '7-ende.png' });
+  assert.equal(await s.textContent('#ende h1'), 'You win!'); await s.screenshot({ path: B + '7-ende.png' });
   console.log('Gegen Computer: ok, Bilder je Sekunde:', fps);
 }
 async function hoch() {            // Hochformat und Drehen mitten im Spiel
@@ -50,13 +50,25 @@ async function raetsel() {
   await s.click('#levelliste button >> nth=0'); await s.click('#tipp'); await s.screenshot({ path: B + '13-tipp.png' });
   const k = await s.evaluate(async () => (await import('./level.js')).LEVEL[0].l[0][2]);
   await (await stoss(s, k))(); await s.waitForSelector('#ende:not([hidden])', { timeout: 20000 });
-  assert.equal(await s.textContent('#ende h1'), 'Geschafft!'); assert.equal(await s.textContent('#ende p'), '★★★'); await s.screenshot({ path: B + '14-geschafft.png' });
+  assert.equal(await s.textContent('#ende h1'), 'Solved!'); assert.equal(await s.textContent('#ende p'), '★★★'); await s.screenshot({ path: B + '14-geschafft.png' });
   await s.click('#nochmal'); assert.equal(await s.textContent('#sp0 b'), 'Level 2'); await s.click('#zurueck');
   assert.equal(await s.locator('#levelliste button:enabled').count(), 4); await s.reload(); await s.click('#raetsel');
   assert.match(await s.textContent('#levelliste button >> nth=0'), /★★★/);
   // Danach muss das normale Spiel wieder normal aussehen
-  await s.click('#levelzurueck'); await s.click('#zuzweit'); assert.equal(await s.locator('#tipp').isVisible(), false); assert.equal(await s.textContent('#sp1 b'), 'Spieler 2');
+  await s.click('#levelzurueck'); await s.click('#zuzweit'); assert.equal(await s.locator('#tipp').isVisible(), false); assert.equal(await s.textContent('#sp1 b'), 'Player 2');
   console.log('Rätsel: ok');
+}
+async function sprachen() {        // jede Sprache: nichts darf aus Knöpfen oder dem Menü ragen
+  const s = await handy('iPhone SE landscape', A, 'de-AT'); assert.equal(await s.textContent('#raetsel'), 'Billard-Rätsel');
+  const zuGross = () => s.evaluate(() => [...document.querySelectorAll('button,h1,h2,.karte')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map((e) => e.id + ' ' + e.textContent.slice(0, 40)));
+  for (const l of await s.evaluate(() => [...document.querySelectorAll('#sprachwahl option')].map((o) => o.value))) {
+    await s.selectOption('#sprachwahl', l); assert.deepEqual(await zuGross(), [], l);
+    if (['ar', 'ru', 'ja', 'fr'].includes(l)) await s.screenshot({ path: B + `s-${l}.png` });
+    await s.click('#online'); assert.deepEqual(await zuGross(), [], l); await s.click('#netzzurueck');
+    await s.click('[data-ki=mittel]'); if (['ar', 'pl'].includes(l)) await s.screenshot({ path: B + `s-${l}-spiel.png` });
+    await s.click('#zurueck'); assert.deepEqual(await zuGross(), [], l); await s.click('#gehen');
+  }
+  await s.reload(); assert.equal(await s.inputValue('#sprachwahl'), 'zh-Hant'); console.log('Sprachen: ok');
 }
 async function online() {
   const a = await handy('iPhone SE landscape'); await a.click('#online'); await a.fill('#name', 'Anna'); await a.click('#erstellen');
@@ -70,7 +82,7 @@ async function online() {
   const [x, y] = await Promise.all([a, b].map((s) => s.evaluate(() => JSON.stringify(window.__billard.z)))); assert.equal(x, y);
   await b.reload(); await b.waitForFunction(() => window.__billard?.z.nr === 1, null, { timeout: 8000 }); // Neuladen: Spiel geht weiter
   await Promise.all([a.screenshot({ path: B + '9-online-se.png' }), b.screenshot({ path: B + '10-online-pixel.png' })]);
-  await b.click('#zurueck'); await b.click('#gehen'); await a.waitForSelector('#ende:not([hidden])'); assert.equal(await a.textContent('#ende h1'), 'Gewonnen!');
+  await b.click('#zurueck'); await b.click('#gehen'); await a.waitForSelector('#ende:not([hidden])'); assert.equal(await a.textContent('#ende h1'), 'You win!');
   console.log('Online im Handy: ok');
 }
-try { await Promise.all([computer(), online(), hoch(), raetsel()]); assert.deepEqual(fehler, []); } finally { if (fehler.length) console.log(fehler); await br.close(); }
+try { await Promise.all([computer(), online(), hoch(), raetsel(), sprachen()]); assert.deepEqual(fehler, []); } finally { if (fehler.length) console.log(fehler); await br.close(); }

@@ -2,6 +2,7 @@
 // WICHTIG: nur + - * / und Math.sqrt verwenden (kein sin/cos/random/Date). Nur so rechnen
 // alle Geräte bis auf das letzte Bit gleich, und beide Spieler sehen denselben Stoß.
 
+// foul und grund sind Schlüssel aus texte.js, damit jedes Handy seine eigene Sprache zeigt.
 export const R = 0.028;            // Kugelradius; der Tisch ist 1 breit und 2 lang
 export const DT = 1 / 240;
 export const KOPF_Y = 1.5;         // Anstoßlinie
@@ -249,12 +250,12 @@ export function auswerten(z, L) {
   const weisse = L.gefallen.includes(0), acht = weg.includes(8);
   const aufAcht = meine !== null && rest(z, meine) === 0;
   let foul = '';
-  if (weisse) foul = 'Weiße versenkt';
-  else if (L.erste === null) foul = 'Keine Kugel getroffen';
+  if (weisse) foul = 'f_weisse';
+  else if (L.erste === null) foul = 'f_nichts';
   else if (!z.anstoss) {
     const g = gruppeVon(L.erste);
-    if (meine === null ? L.erste === 8 : aufAcht ? L.erste !== 8 : g !== meine) foul = 'Falsche Kugel zuerst getroffen';
-    else if (!L.bande && weg.length === 0) foul = 'Keine Bande nach dem Treffer';
+    if (meine === null ? L.erste === 8 : aufAcht ? L.erste !== 8 : g !== meine) foul = 'f_falsch';
+    else if (!L.bande && weg.length === 0) foul = 'f_bande';
   }
   const n = {
     kugeln: L.b.map((k) => ({ x: k.x, y: k.y, an: k.an })),
@@ -265,7 +266,7 @@ export function auswerten(z, L) {
   } else if (acht) {
     const gut = aufAcht && !foul;
     n.sieger = gut ? ich : er;
-    n.grund = gut ? 'Acht versenkt' : foul ? 'Acht mit Foul versenkt' : 'Acht zu früh versenkt';
+    n.grund = gut ? 'g_achtGut' : foul ? 'g_achtFoul' : 'g_achtFrueh';
   }
   let weiter = false;
   if (!foul && n.sieger === null) {

@@ -13,10 +13,10 @@ export const sterne = (z) => Math.max(1, Math.min(3, 3 - (z.stoesse - z.par)));
 
 export function raetselAuswerten(z, L) {
   const n = { ...z, kugeln: L.b.map((k) => ({ x: k.x, y: k.y, an: k.an })), stoesse: z.stoesse + 1, nr: z.nr + 1, grund: '' };
-  if (L.gefallen.includes(0)) { n.sieger = 1; n.grund = 'Die Weiße ist gefallen'; }
-  else if (L.gefallen.includes(8)) { n.sieger = 1; n.grund = 'Die Schwarze muss liegen bleiben'; }
-  else if (offen(n) === 0) { n.sieger = 0; n.grund = n.stoesse === 1 ? 'Mit einem Stoß' : `Mit ${n.stoesse} Stößen`; }
-  else if (n.stoesse >= erlaubt(n)) { n.sieger = 1; n.grund = 'Keine Stöße mehr übrig'; }
+  if (L.gefallen.includes(0)) { n.sieger = 1; n.grund = 'f_weisse'; }
+  else if (L.gefallen.includes(8)) { n.sieger = 1; n.grund = 'g_schwarz'; }
+  else if (offen(n) === 0) { n.sieger = 0; n.grund = 'geschafft'; }
+  else if (n.stoesse >= erlaubt(n)) { n.sieger = 1; n.grund = 'g_leer'; }
   return n;
 }
 export function raetselStoss(z, s) {

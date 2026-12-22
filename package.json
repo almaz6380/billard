@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/sim.test.js && node tests/raetsel.test.js",
+    "test": "node tests/sim.test.js && node tests/raetsel.test.js && node tests/sprache.test.js",
     "test:online": "node tests/online.test.js",
     "test:ui": "node tests/ui.test.js",
     "start": "wrangler dev --port 8787"
