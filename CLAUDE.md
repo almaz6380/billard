@@ -30,8 +30,9 @@ Alle Texte in `www/texte.js` (18 Sprachen, Standard Englisch), nie Text direkt i
 - App-Start-Werbung erst ab dem 4. Start, Interstitial nach jeder 3. Runde (Abstand 2 Minuten), Banner nur im Menü, Video freiwillig für Tipps.
 - Im Repo stehen nur Googles Test-IDs. Echte IDs kommen erst beim Store-Build über `ADMOB_IDS` / `ADMOB_APP_ID` (`werkzeug/store-ids.mjs`).
 - Kauf „Werbung entfernen“: `at.gallab.billard.removeads`, einmalig, 3,99 €. Bei Apple angelegt (bereit zum Einreichen). Bei Google angelegt und aktiv (`werkzeug/kauf-google.py`, Preise dort brutto prüfen).
-- `.github/workflows/test-builds.yml` baut Test-Versionen und lädt nichts hoch.
+- `.github/workflows/test-builds.yml` baut Test-Versionen und lädt nichts hoch. `iphone-geraet` liefert die unsignierte iPhone-App; signiert wird außerhalb des Repos.
+- Ab April 2027 verlangt Apple Xcode 27 für Uploads.
 - **Nie ohne ausdrückliche Freigabe des Users in die Stores hochladen oder einreichen.**
 
 ## Offen
-Einladungslinks (Associated Domains), Push „Du bist dran“, Store-Build mit Signatur, Store-Texte und Bilder.
+Einladungslinks (Associated Domains), Push „Du bist dran“, Store-Build mit echten Werbe-IDs, Store-Texte und Bilder.
