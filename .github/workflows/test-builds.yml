@@ -74,3 +74,19 @@ jobs:
           xcrun simctl spawn "$ID" launchctl list | grep at.gallab.billard
       - uses: actions/upload-artifact@v4
         with: { name: billard-iphone-bild, path: start.png }
+  iphone-geraet:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: Für echte iPhones bauen (unsigniert)
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -archivePath App.xcarchive CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO archive | tail -60
+          tar czf archiv.tgz App.xcarchive
+      - uses: actions/upload-artifact@v4
+        with: { name: billard-iphone-unsigniert, path: archiv.tgz }
