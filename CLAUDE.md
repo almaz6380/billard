@@ -34,4 +34,4 @@ Alle Texte in `www/texte.js` (18 Sprachen, Standard Englisch), nie Text direkt i
 - **Nie ohne ausdrückliche Freigabe des Users in die Stores hochladen oder einreichen.**
 
 ## Offen
-Serveradresse in `www/konfig.js`, Einladungslinks (Associated Domains), Push „Du bist dran“, Store-Build mit Signatur, Store-Texte und Bilder.
+Einladungslinks (Associated Domains), Push „Du bist dran“, Store-Build mit Signatur, Store-Texte und Bilder.
